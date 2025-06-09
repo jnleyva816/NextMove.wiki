@@ -20,6 +20,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.lang.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -53,42 +55,53 @@ public class JwtFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain) throws ServletException, IOException {
-        final String authHeader = request.getHeader("Authorization");
-        final String username;
-        final String jwtToken;
+        final String requestURI = request.getRequestURI();
+        logger.debug("Processing request: {} {}", request.getMethod(), requestURI);
 
-        logger.info("=== Processing request to: {} ===", request.getRequestURI());
-        logger.debug("Authorization header present: {}", authHeader != null);
-        logger.debug("Current SecurityContext authentication: {}", 
-            SecurityContextHolder.getContext().getAuthentication());
-
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            logger.debug("No Bearer token found, proceeding with filter chain");
+        // Skip JWT processing for OAuth2 endpoints
+        if (requestURI.startsWith("/oauth2/") || 
+            requestURI.startsWith("/login/oauth2/") ||
+            requestURI.startsWith("/api/auth/oauth2/")) {
+            logger.debug("Skipping JWT filter for OAuth2 endpoint: {}", requestURI);
             filterChain.doFilter(request, response);
             return;
         }
 
+        final String authorizationHeader = request.getHeader("Authorization");
+        
+        String username = null;
+        String jwtToken = null;
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        Authentication currentAuth = securityContext.getAuthentication();
+        
+        logger.debug("Current SecurityContext authentication: {}", currentAuth);
+
         try {
-            jwtToken = authHeader.substring(7);
-            logger.info("Token extracted (first 10 chars): {}...", 
-                jwtToken.substring(0, Math.min(10, jwtToken.length())));
-
-            // Check if token is blacklisted
-            logger.info("Checking if token is blacklisted...");
-            boolean isBlacklisted = tokenBlacklistService.isBlacklisted(jwtToken);
-            logger.info("Token blacklist check result: {}", isBlacklisted);
-            
-            if (isBlacklisted) {
-                logger.warn("Blocked request with blacklisted token to: {}", request.getRequestURI());
-                SecurityContextHolder.clearContext();
-                logger.debug("Security context cleared due to blacklisted token");
-                sendErrorResponse(response, "Token has been invalidated", HttpStatus.UNAUTHORIZED);
-                return;
+            if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+                jwtToken = authorizationHeader.substring(7);
+                logger.debug("Extracted JWT token from Authorization header (first 10 chars): {}...", 
+                    jwtToken.substring(0, Math.min(10, jwtToken.length())));
+                
+                if (tokenBlacklistService.isBlacklisted(jwtToken)) {
+                    logger.warn("Token is blacklisted");
+                    SecurityContextHolder.clearContext();
+                    sendErrorResponse(response, "Token has been revoked", HttpStatus.UNAUTHORIZED);
+                    return;
+                }
+                
+                username = jwtService.extractUsername(jwtToken);
+                logger.debug("Extracted username from JWT: {}", username);
+            } else {
+                logger.debug("No Bearer token found, proceeding with filter chain");
             }
-            
-            username = jwtService.extractUsername(jwtToken);
-            logger.debug("Username extracted from token: {}", username);
+        } catch (Exception e) {
+            logger.error("Error processing JWT token: {}", e.getMessage());
+            SecurityContextHolder.clearContext();
+            sendErrorResponse(response, "Invalid token", HttpStatus.UNAUTHORIZED);
+            return;
+        }
 
+        try {
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 logger.debug("Loading user details for username: {}", username);
                 UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
@@ -121,14 +134,12 @@ public class JwtFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().getAuthentication() != null);
             }
         } catch (Exception e) {
-            logger.error("Error processing JWT token: {}", e.getMessage(), e);
+            logger.error("Error during authentication: {}", e.getMessage(), e);
             SecurityContextHolder.clearContext();
-            logger.debug("Security context cleared due to error");
-            sendErrorResponse(response, "Invalid token", HttpStatus.UNAUTHORIZED);
+            sendErrorResponse(response, "Authentication failed", HttpStatus.UNAUTHORIZED);
             return;
         }
-        
-        logger.debug("=== Completed JWT processing, proceeding with filter chain ===");
+
         filterChain.doFilter(request, response);
     }
 }

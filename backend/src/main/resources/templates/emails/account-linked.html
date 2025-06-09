@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Successfully Linked</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .content h2 {
+            color: #333;
+            margin-top: 0;
+            font-size: 24px;
+        }
+        .content p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        .cta-button {
+            display: inline-block;
+            background: #10B981;
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin: 20px 0;
+            transition: background-color 0.3s ease;
+        }
+        .cta-button:hover {
+            background: #059669;
+        }
+        .success-box {
+            background: #D1FAE5;
+            border: 2px solid #10B981;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .provider-info {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #10B981;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #e9ecef;
+        }
+        .security-note {
+            background: #FEF3C7;
+            border: 1px solid #F59E0B;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+        @media (max-width: 600px) {
+            .container {
+                margin: 0 10px;
+            }
+            .header, .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Account Successfully Linked! ✅</h1>
+            <p style="margin: 10px 0 0 0; opacity: 0.9;">Your <span th:text="${providerCapitalized}">OAuth</span> account is now connected</p>
+        </div>
+        
+        <div class="content">
+            <h2>Hi <span th:text="${username}">there</span>! 👋</h2>
+            
+            <div class="success-box">
+                <div class="success-icon">🎉</div>
+                <p style="margin: 0; color: #065F46; font-weight: bold;">
+                    Your NextMove account has been successfully linked to your <span th:text="${providerCapitalized}">OAuth</span> account!
+                </p>
+            </div>
+            
+            <p>Great news! Your existing NextMove account can now be accessed using your <span th:text="${providerCapitalized}">OAuth</span> login credentials. This means you can sign in more conveniently while keeping all your existing job tracking data intact.</p>
+            
+            <div class="provider-info">
+                <h3 style="margin-top: 0; color: #333;">What this means for you:</h3>
+                <ul style="color: #666; padding-left: 20px;">
+                    <li><strong>Easier sign-in:</strong> Use your <span th:text="${providerCapitalized}">OAuth</span> account to log in quickly</li>
+                    <li><strong>Keep all your data:</strong> All your applications, interviews, and contacts remain unchanged</li>
+                    <li><strong>Enhanced security:</strong> Benefit from <span th:text="${providerCapitalized}">OAuth</span>'s robust security features</li>
+                    <li><strong>Automatic email verification:</strong> Your email is now verified through <span th:text="${providerCapitalized}">OAuth</span></li>
+                </ul>
+            </div>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <a th:href="${loginUrl}" class="cta-button">Sign In with <span th:text="${providerCapitalized}">OAuth</span></a>
+            </div>
+            
+            <div class="security-note">
+                <strong>🔒 Security Notice:</strong> If you didn't initiate this account linking, please contact our support team immediately at 
+                <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}" style="color: #D97706;">support@nextmove.com</a>
+            </div>
+            
+            <p>You can continue using NextMove exactly as before, but now you have the convenience of signing in with your <span th:text="${providerCapitalized}">OAuth</span> account. <a th:href="${dashboardUrl}" style="color: #10B981; text-decoration: none;">Visit your dashboard</a> to continue managing your job search.</p>
+            
+            <p style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e9ecef; font-size: 14px; color: #666;">
+                <strong>Need help?</strong><br>
+                If you have any questions about this account linking or need assistance, our support team is here to help at 
+                <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}" style="color: #10B981;">support@nextmove.com</a>
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p><strong>NextMove</strong> - Track Your Next Career Move</p>
+            
+            <p style="margin-top: 20px; font-size: 12px; color: #999;">
+                © <span th:text="${year}">2025</span> NextMove. All rights reserved.<br>
+                You're receiving this email because your NextMove account was linked to a <span th:text="${provider}">OAuth</span> provider.
+            </p>
+        </div>
+    </div>
+</body>
+</html> 

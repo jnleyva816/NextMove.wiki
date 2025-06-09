@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Interview is Today - You've Got This!</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        }
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+        .header .emoji {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .interview-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        .interview-card h2 {
+            margin: 0 0 15px 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .interview-details {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .interview-details p {
+            margin: 5px 0;
+            font-size: 16px;
+        }
+        .affirmation-box {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+            text-align: center;
+            border-left: 5px solid #667eea;
+        }
+        .affirmation-box h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 20px;
+        }
+        .affirmation-box p {
+            font-size: 18px;
+            font-style: italic;
+            color: #555;
+            margin: 0;
+            font-weight: 500;
+        }
+        .meditation-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            border-left: 5px solid #28a745;
+        }
+        .meditation-section h3 {
+            color: #28a745;
+            margin: 0 0 15px 0;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .meditation-section h3::before {
+            content: "🧘‍♀️";
+            margin-right: 10px;
+            font-size: 24px;
+        }
+        .tips-section {
+            margin: 30px 0;
+        }
+        .tips-section h3 {
+            color: #667eea;
+            margin: 0 0 20px 0;
+            font-size: 22px;
+            text-align: center;
+        }
+        .tips-list {
+            list-style: none;
+            padding: 0;
+        }
+        .tips-list li {
+            background: #f8f9fa;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            font-size: 16px;
+            position: relative;
+        }
+        .tips-list li::before {
+            content: "✨";
+            margin-right: 10px;
+            font-size: 18px;
+        }
+        .encouragement {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        .encouragement h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 24px;
+        }
+        .encouragement p {
+            font-size: 16px;
+            color: #555;
+            margin: 0;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            border-top: 1px solid #e9ecef;
+        }
+        .footer p {
+            margin: 5px 0;
+        }
+        .footer strong {
+            color: #333;
+        }
+        .time-highlight {
+            background: rgba(255,255,255,0.3);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        @media (max-width: 600px) {
+            .container {
+                margin: 0 10px;
+            }
+            .header, .content {
+                padding: 20px 15px;
+            }
+            .header h1 {
+                font-size: 24px;
+            }
+            .interview-card h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <span class="emoji">🌟</span>
+                <h1>Today is Your Day to Shine!</h1>
+                <p>Take a deep breath - you're ready for this</p>
+            </div>
+        </div>
+        
+        <div class="content">
+            <h2>Hi <span th:text="${userName}">there</span>! 👋</h2>
+            
+            <p>Good morning! This is your gentle reminder that you have an interview today. Remember, you were chosen for this interview because you have something valuable to offer. Trust in your preparation and let your authentic self shine through.</p>
+            
+            <div class="interview-card">
+                <h2 th:text="${interviewType}">Technical Interview</h2>
+                <p><strong th:text="${companyName}">Company Name</strong> - <span th:text="${jobTitle}">Job Title</span></p>
+                
+                <div class="interview-details">
+                    <p><strong>🕐 Time:</strong> 
+                        <span class="time-highlight" th:text="${#temporals.format(interviewTime, 'h:mm a')}">10:00 AM</span>
+                    </p>
+                    <p th:if="${location}"><strong>📍 Location:</strong> <span th:text="${location}">Office Address</span></p>
+                    <p th:if="${meetingLink}"><strong>💻 Meeting Link:</strong> <a th:href="${meetingLink}" style="color: white; text-decoration: underline;">Join Meeting</a></p>
+                    <p th:if="${interviewerName}"><strong>👤 Interviewer:</strong> <span th:text="${interviewerName}">Interviewer Name</span></p>
+                    <p th:if="${duration}"><strong>⏱️ Duration:</strong> <span th:text="${duration}">60</span> minutes</p>
+                </div>
+            </div>
+
+            <div class="affirmation-box">
+                <h3>✨ Your Daily Affirmation</h3>
+                <p th:text="${affirmation}">I am well-prepared and confident in my abilities.</p>
+            </div>
+
+            <div class="meditation-section">
+                <h3>Mindful Moment</h3>
+                <p th:text="${meditationTip}">Take 5 deep breaths: inhale for 4 counts, hold for 4, exhale for 6. This activates your parasympathetic nervous system and reduces anxiety.</p>
+            </div>
+
+            <div class="tips-section">
+                <h3>🎯 Tailored Tips for Your <span th:text="${interviewType}">Interview</span></h3>
+                <ul class="tips-list">
+                    <li th:each="tip : ${customTips}" th:text="${tip}">
+                        Custom tip based on interview type
+                    </li>
+                </ul>
+            </div>
+
+            <div class="encouragement">
+                <h3>🚀 You've Got This!</h3>
+                <p>Remember: they invited you because they see potential in you. This is your opportunity to explore if this role and company are the right fit for your journey. Approach it as a conversation between future colleagues, not an interrogation.</p>
+                <br>
+                <p><strong>Quick confidence boosters:</strong></p>
+                <p>• Arrive 10-15 minutes early to settle in<br>
+                • Bring water and stay hydrated<br>
+                • Smile - it reduces stress and builds rapport<br>
+                • Remember: they want you to succeed!</p>
+            </div>
+
+            <div th:if="${notes}" style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h4 style="margin-top: 0; color: #1976d2;">📝 Your Notes:</h4>
+                <p th:text="${notes}" style="margin-bottom: 0;">Your personal notes about this interview</p>
+            </div>
+
+            <div style="text-align: center; margin: 40px 0;">
+                <p style="font-size: 18px; color: #667eea; font-weight: 500;">
+                    🌟 Believe in yourself as much as we believe in you! 🌟
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>NextMove</strong> - Supporting Your Career Journey</p>
+            <p style="margin-top: 20px; font-size: 12px; color: #999;">
+                © <span th:text="${year}">2025</span> NextMove. All rights reserved.<br>
+                This is an automated reminder for your upcoming interview.
+            </p>
+            <p style="margin-top: 15px; color: #667eea;">
+                ✨ Go show them what you're made of! ✨
+            </p>
+        </div>
+    </div>
+</body>
+</html> 

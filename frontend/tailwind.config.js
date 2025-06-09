@@ -27,6 +27,63 @@ module.exports = {
           border: 'oklch(var(--color-dark-border))',
         },
       },
+      fontFamily: {
+        // Modern sans-serif font - Open Sans
+        'sans': [
+          'Open Sans',
+          'system-ui',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"Segoe UI"',
+          'Roboto',
+          '"Helvetica Neue"',
+          'Arial',
+          '"Noto Sans"',
+          '"Liberation Sans"',
+          'sans-serif',
+          '"Apple Color Emoji"',
+          '"Segoe UI Emoji"',
+          '"Segoe UI Symbol"',
+          '"Noto Color Emoji"'
+        ],
+        // Modern mono fonts stack - these are popular among software products
+        'mono': [
+          'JetBrains Mono',
+          'Fira Code',
+          'SF Mono',
+          'Monaco',
+          'Inconsolata',
+          'Roboto Mono',
+          'Source Code Pro',
+          'Menlo',
+          'Monaco',
+          'Consolas',
+          '"Liberation Mono"',
+          '"Courier New"',
+          'monospace'
+        ],
+        // Alternative mono stack focused on GitHub's choices
+        'mono-github': [
+          'Monaspace Neon',
+          'JetBrains Mono',
+          'SF Mono',
+          'Monaco',
+          'Cascadia Code',
+          'Roboto Mono',
+          'Consolas',
+          'monospace'
+        ],
+        // Alternative focused on Google's choices  
+        'mono-google': [
+          'Roboto Mono',
+          'Source Code Pro',
+          'Inconsolata',
+          'Ubuntu Mono',
+          'JetBrains Mono',
+          'Consolas',
+          'monospace'
+        ]
+      },
       spacing: {
         xs: '0.25rem',
         sm: '0.5rem',

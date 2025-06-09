@@ -20,7 +20,7 @@ public class User {
     @Column(name = "username", nullable = false, unique = true)
     private String username;
 
-    @Column(name = "password", nullable = false)
+    @Column(name = "password", nullable = true)
     private String password;
 
     @Column(name = "email", nullable = false, unique = true)
@@ -28,6 +28,16 @@ public class User {
 
     @Column(name = "role", nullable = false)
     private String role; // e.g., "ROLE_USER", "ROLE_ADMIN"
+
+    // OAuth2 provider fields
+    @Column(name = "oauth_provider")
+    private String oauthProvider; // "GOOGLE", "LOCAL", etc.
+
+    @Column(name = "oauth_provider_id")
+    private String oauthProviderId; // The provider's unique ID for this user
+
+    @Column(name = "profile_image_url")
+    private String profileImageUrl; // Profile picture from OAuth provider
 
     @Column(name = "last_login")
     private LocalDateTime lastLogin;
@@ -56,6 +66,9 @@ public class User {
     @Column(name = "password_reset_expires_at")
     private LocalDateTime passwordResetExpiresAt;
 
+    @Column(name = "password_setup_completed", nullable = false)
+    private boolean passwordSetupCompleted = false;
+
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private List<Application> applications = new ArrayList<>();
@@ -77,6 +90,19 @@ public class User {
         this.password = password;
         this.email = email;
         this.role = role;
+        this.oauthProvider = "LOCAL"; // Set explicitly for local accounts
+        this.passwordSetupCompleted = true; // Local accounts already have passwords
+    }
+
+    // Constructor for OAuth users
+    public User(String username, String email, String role, String oauthProvider, String oauthProviderId) {
+        this.username = username;
+        this.email = email;
+        this.role = role;
+        this.oauthProvider = oauthProvider;
+        this.oauthProviderId = oauthProviderId;
+        this.passwordSetupCompleted = false; // OAuth users need to set up password
+        // Password is null for OAuth users
     }
 
     public Long getId() {
@@ -256,6 +282,39 @@ public class User {
 
     public boolean isPasswordResetExpired() {
         return passwordResetExpiresAt != null && passwordResetExpiresAt.isBefore(LocalDateTime.now());
+    }
+
+    public boolean isPasswordSetupCompleted() {
+        return passwordSetupCompleted;
+    }
+
+    public void setPasswordSetupCompleted(boolean passwordSetupCompleted) {
+        this.passwordSetupCompleted = passwordSetupCompleted;
+    }
+
+    // OAuth2 getters and setters
+    public String getOauthProvider() {
+        return oauthProvider;
+    }
+
+    public void setOauthProvider(String oauthProvider) {
+        this.oauthProvider = oauthProvider;
+    }
+
+    public String getOauthProviderId() {
+        return oauthProviderId;
+    }
+
+    public void setOauthProviderId(String oauthProviderId) {
+        this.oauthProviderId = oauthProviderId;
+    }
+
+    public String getProfileImageUrl() {
+        return profileImageUrl;
+    }
+
+    public void setProfileImageUrl(String profileImageUrl) {
+        this.profileImageUrl = profileImageUrl;
     }
 
     @PrePersist

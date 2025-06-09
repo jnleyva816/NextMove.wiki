@@ -175,22 +175,16 @@ public class UserController {
                 createdUser.getPassword().substring(0, Math.min(20, createdUser.getPassword().length())));
             
             // Create a simplified response with only id, username, and email
-            UserResponse userResponse = new UserResponse(
-                createdUser.getId(),
-                createdUser.getUsername(),
-                createdUser.getEmail()
-            );
-            return new ResponseEntity<>(userResponse, HttpStatus.CREATED);
-        } catch (IllegalArgumentException e) {
-            logger.error("Invalid input data during registration: {}", e.getMessage());
-            return ResponseEntity.badRequest().body(new ErrorResponse("Invalid input data: " + e.getMessage()));
+            Map<String, Object> response = new HashMap<>();
+            response.put("id", createdUser.getId());
+            response.put("username", createdUser.getUsername());
+            response.put("email", createdUser.getEmail());
+            return ResponseEntity.ok(response);
+            
         } catch (Exception e) {
-            logger.error("Error during registration: {}", e.getMessage(), e);
-            if (e.getMessage().contains("already exists")) {
-                return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(new ErrorResponse("Username or email already exists"));
-            }
-            return ResponseEntity.badRequest().body(new ErrorResponse("Invalid input data: " + e.getMessage()));
+            logger.error("Registration failed: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse(e.getMessage()));
         }
     }
 
@@ -474,6 +468,83 @@ public class UserController {
             logger.error("Manual migration failed: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ErrorResponse("Migration failed: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/setup-password")
+    public ResponseEntity<?> setupPassword(@RequestHeader("Authorization") String authHeader, @RequestBody Map<String, String> request) {
+        try {
+            // Extract token from Authorization header
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                return ResponseEntity.badRequest().body(new ErrorResponse("Invalid authorization header"));
+            }
+            
+            String token = authHeader.substring(7);
+            String username = jwtService.extractUsername(token);
+            
+            if (username == null || !jwtService.validateToken(token, userDetailsService.loadUserByUsername(username))) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("Invalid or expired token"));
+            }
+            
+            String password = request.get("password");
+            if (password == null || password.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(new ErrorResponse("Password is required"));
+            }
+            
+            // Get the user
+            User user = userService.getUserByUsername(username);
+            
+            // Check if user is OAuth user who hasn't set up password yet
+            if (user.isPasswordSetupCompleted()) {
+                return ResponseEntity.badRequest().body(new ErrorResponse("Password has already been set up"));
+            }
+            
+            if ("LOCAL".equals(user.getOauthProvider())) {
+                return ResponseEntity.badRequest().body(new ErrorResponse("Local users cannot use this endpoint"));
+            }
+            
+            // Validate password format manually since validatePasswordFormat is private
+            try {
+                if (password == null || password.length() < 8) {
+                    throw new IllegalArgumentException("Password must be at least 8 characters long");
+                }
+                if (!password.matches(".*[A-Z].*")) {
+                    throw new IllegalArgumentException("Password must contain at least one uppercase letter");
+                }
+                if (!password.matches(".*[a-z].*")) {
+                    throw new IllegalArgumentException("Password must contain at least one lowercase letter");
+                }
+                if (!password.matches(".*[0-9].*")) {
+                    throw new IllegalArgumentException("Password must contain at least one digit");
+                }
+                if (!password.matches(".*[!@#$%^&*()].*")) {
+                    throw new IllegalArgumentException("Password must contain at least one special character");
+                }
+            } catch (IllegalArgumentException e) {
+                return ResponseEntity.badRequest().body(new ErrorResponse(e.getMessage()));
+            }
+            
+            // Encode and set password
+            String encodedPassword = passwordEncoder.encode(password);
+            user.setPassword(encodedPassword);
+            user.setPasswordSetupCompleted(true);
+            user.setUpdatedAt(LocalDateTime.now());
+            
+            User updatedUser = userService.updateUser(user.getId(), user);
+            
+            logger.info("Password setup completed for OAuth user: {}", username);
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "Password setup completed successfully");
+            response.put("username", updatedUser.getUsername());
+            response.put("passwordSetupCompleted", updatedUser.isPasswordSetupCompleted());
+            
+            return ResponseEntity.ok(response);
+            
+        } catch (Exception e) {
+            logger.error("Password setup failed: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse("Password setup failed: " + e.getMessage()));
         }
     }
 

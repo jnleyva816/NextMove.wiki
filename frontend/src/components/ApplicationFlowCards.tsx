@@ -59,7 +59,40 @@ const ApplicationFlowCards: React.FC<ApplicationFlowCardsProps> = ({ stats }) =>
   const [hoveredConnection, setHoveredConnection] = useState<number | null>(null);
   
   const currentStatus = stats.currentStatusDistribution || stats.byStatus;
-  const total = stats.total || 1;
+  const total = stats.total;
+
+  // If no applications, show empty state
+  if (total === 0) {
+    return (
+      <div className="w-full">
+        <div className="mb-8 text-center">
+          <h2 className="text-2xl font-semibold text-light-text dark:text-dark-text mb-2">
+            Application Journey Flow
+          </h2>
+          <p className="text-light-text-secondary dark:text-dark-text-secondary">
+            Track your applications through each stage of the hiring process
+          </p>
+        </div>
+
+        {/* Empty State */}
+        <div className="bg-light-surface dark:bg-dark-surface rounded-2xl p-12 text-center">
+          <div className="text-6xl mb-4">📊</div>
+          <h3 className="text-xl font-semibold text-light-text dark:text-dark-text mb-2">
+            No Application Data Yet
+          </h3>
+          <p className="text-light-text-secondary dark:text-dark-text-secondary mb-6">
+            Start adding applications to see your journey flow and track your progress through the hiring process.
+          </p>
+          <button
+            onClick={() => window.location.href = '/add-application'}
+            className="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-xl font-medium transition-all hover:scale-105 shadow-lg"
+          >
+            Add Your First Application
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // Calculate flow connections based on the original flow logic
   const calculateFlowConnections = (): FlowConnection[] => {
@@ -139,7 +172,7 @@ const ApplicationFlowCards: React.FC<ApplicationFlowCardsProps> = ({ stats }) =>
       id: 'pending',
       title: 'Pending',
       value: currentStatus.Applied,
-      percentage: Math.round((currentStatus.Applied / total) * 100),
+      percentage: total > 0 ? Math.round((currentStatus.Applied / total) * 100) : 0,
       color: '#fcd34d',
       icon: '⏳',
       x: 450,
@@ -149,7 +182,7 @@ const ApplicationFlowCards: React.FC<ApplicationFlowCardsProps> = ({ stats }) =>
       id: 'interviewing',
       title: 'Interviewing',
       value: currentStatus.Interviewing,
-      percentage: Math.round((currentStatus.Interviewing / total) * 100),
+      percentage: total > 0 ? Math.round((currentStatus.Interviewing / total) * 100) : 0,
       color: '#fb923c',
       icon: '🎤',
       x: 450,
@@ -159,7 +192,7 @@ const ApplicationFlowCards: React.FC<ApplicationFlowCardsProps> = ({ stats }) =>
       id: 'interviews',
       title: 'Total Interviews',
       value: stats.interviewStats?.totalInterviews || 0,
-      percentage: Math.round(((stats.interviewStats?.totalInterviews || 0) / total) * 100),
+      percentage: total > 0 ? Math.round(((stats.interviewStats?.totalInterviews || 0) / total) * 100) : 0,
       color: '#e879f9',
       icon: '💼',
       x: 750,
@@ -169,7 +202,7 @@ const ApplicationFlowCards: React.FC<ApplicationFlowCardsProps> = ({ stats }) =>
       id: 'offers',
       title: 'Offers',
       value: currentStatus.Offered,
-      percentage: Math.round((currentStatus.Offered / total) * 100),
+      percentage: total > 0 ? Math.round((currentStatus.Offered / total) * 100) : 0,
       color: '#43e97b',
       icon: '🎉',
       x: 450,
@@ -179,7 +212,7 @@ const ApplicationFlowCards: React.FC<ApplicationFlowCardsProps> = ({ stats }) =>
       id: 'rejected',
       title: 'Rejected',
       value: currentStatus.Rejected,
-      percentage: Math.round((currentStatus.Rejected / total) * 100),
+      percentage: total > 0 ? Math.round((currentStatus.Rejected / total) * 100) : 0,
       color: '#ef4444',
       icon: '❌',
       x: 450,

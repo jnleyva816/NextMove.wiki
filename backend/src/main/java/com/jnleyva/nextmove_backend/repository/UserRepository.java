@@ -13,4 +13,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByUsername(String username);
     Optional<User> findByEmail(String email);
     List<User> findByLastLoginBefore(LocalDateTime date);
+    
+    // OAuth-related queries
+    Optional<User> findByOauthProviderAndOauthProviderId(String oauthProvider, String oauthProviderId);
+    Optional<User> findByEmailAndOauthProvider(String email, String oauthProvider);
 }

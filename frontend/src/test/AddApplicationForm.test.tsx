@@ -22,33 +22,31 @@ const renderWithRouter = (component: React.ReactElement) => {
   );
 };
 
-describe('AddApplicationForm', () => {
+describe('AddApplicationForm - Stepper Flow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('renders the form with all required fields', () => {
+  it('renders the stepper header with all steps', () => {
     renderWithRouter(<AddApplicationForm />);
     
+    expect(screen.getByText('Job Discovery')).toBeInTheDocument();
+    expect(screen.getByText('Job Details')).toBeInTheDocument();
+    expect(screen.getByText('Compensation')).toBeInTheDocument();
+    expect(screen.getByText('Application Status')).toBeInTheDocument();
+    expect(screen.getByText('Review')).toBeInTheDocument();
+  });
+
+  it('starts on step 1 (Job Discovery) with URL input', () => {
+    renderWithRouter(<AddApplicationForm />);
+    
+    expect(screen.getByText('Let\'s Find Your Job')).toBeInTheDocument();
     expect(screen.getByLabelText(/job url/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/company/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/job title/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/location/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/job description/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/compensation/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/status/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/application date/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /parse url/i })).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
   });
 
-  it('shows Parse URL button next to URL input', () => {
-    renderWithRouter(<AddApplicationForm />);
-    
-    const parseButton = screen.getByRole('button', { name: /parse url/i });
-    expect(parseButton).toBeInTheDocument();
-    expect(parseButton).toBeDisabled(); // Should be disabled when URL is empty
-  });
-
-  it('enables Parse URL button when URL is entered', async () => {
+  it('shows Parse URL button and enables when URL is entered', async () => {
     renderWithRouter(<AddApplicationForm />);
     
     const urlInput = screen.getByLabelText(/job url/i);
@@ -64,7 +62,7 @@ describe('AddApplicationForm', () => {
     expect(parseButton).not.toBeDisabled();
   });
 
-  it('successfully parses URL and populates form fields', async () => {
+  it('successfully parses URL and shows success message', async () => {
     const mockParseResult = {
       successful: true,
       jobTitle: 'Frontend Engineer',
@@ -87,40 +85,117 @@ describe('AddApplicationForm', () => {
     fireEvent.change(urlInput, { target: { value: 'https://job-boards.greenhouse.io/pulley/jobs/4750336008' } });
     fireEvent.click(parseButton);
     
-    // Wait for parsing to complete
+    // Wait for success message
     await waitFor(() => {
-      expect(screen.getByDisplayValue('Frontend Engineer')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('Pulley')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('Remote')).toBeInTheDocument();
-      expect(screen.getByDisplayValue('142500')).toBeInTheDocument();
+      expect(screen.getByText(/successfully parsed job information from GREENHOUSE parser/i)).toBeInTheDocument();
     });
-    
-    // Check success message
-    expect(screen.getByText(/successfully parsed job information from GREENHOUSE parser/i)).toBeInTheDocument();
   });
 
-  it('shows error message when parsing fails', async () => {
-    const mockParseResult = {
-      successful: false,
-      errorMessage: 'Failed to extract job information',
-      source: 'UNKNOWN',
-    };
-
-    mockJobParsingService.parseJobUrl.mockResolvedValue(mockParseResult);
-
+  it('navigates to step 2 when Next Step is clicked', async () => {
     renderWithRouter(<AddApplicationForm />);
     
-    const urlInput = screen.getByLabelText(/job url/i);
-    const parseButton = screen.getByRole('button', { name: /parse url/i });
+    // Start on step 1
+    expect(screen.getByText('Let\'s Find Your Job')).toBeInTheDocument();
     
-    // Enter URL and click parse
-    fireEvent.change(urlInput, { target: { value: 'https://invalid-url.com' } });
-    fireEvent.click(parseButton);
+    // Click Next Step
+    const nextButton = screen.getByRole('button', { name: /next step/i });
+    fireEvent.click(nextButton);
     
-    // Wait for error to show
-    await waitFor(() => {
-      expect(screen.getByText(/failed to extract job information/i)).toBeInTheDocument();
-    });
+    // Should be on step 2
+    expect(screen.getByText('Job Details')).toBeInTheDocument();
+    expect(screen.getByText('Tell us about the company and position')).toBeInTheDocument();
+    expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
+  });
+
+  it('shows company and job title fields on step 2', () => {
+    renderWithRouter(<AddApplicationForm />);
+    
+    // Navigate to step 2
+    const nextButton = screen.getByRole('button', { name: /next step/i });
+    fireEvent.click(nextButton);
+    
+    // Check step 2 fields
+    expect(screen.getByLabelText(/company/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/job title/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/location/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/job description/i)).toBeInTheDocument();
+  });
+
+  it('requires company and job title to proceed from step 2', () => {
+    renderWithRouter(<AddApplicationForm />);
+    
+    // Navigate to step 2
+    fireEvent.click(screen.getByRole('button', { name: /next step/i }));
+    
+    // Next button should be disabled initially
+    const nextButton = screen.getByRole('button', { name: /next step/i });
+    expect(nextButton).toBeDisabled();
+    
+    // Fill company but not job title
+    const companyInput = screen.getByLabelText(/company/i);
+    fireEvent.change(companyInput, { target: { value: 'Test Company' } });
+    expect(nextButton).toBeDisabled();
+    
+    // Fill job title
+    const jobTitleInput = screen.getByLabelText(/job title/i);
+    fireEvent.change(jobTitleInput, { target: { value: 'Software Engineer' } });
+    expect(nextButton).not.toBeDisabled();
+  });
+
+  it('shows compensation fields on step 3', () => {
+    renderWithRouter(<AddApplicationForm />);
+    
+    // Navigate to step 3
+    fireEvent.click(screen.getByRole('button', { name: /next step/i })); // Step 2
+    fireEvent.click(screen.getByRole('button', { name: /next step/i })); // Step 3
+    
+    expect(screen.getByText('Compensation & Level')).toBeInTheDocument();
+    expect(screen.getByLabelText(/annual compensation/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/experience level/i)).toBeInTheDocument();
+  });
+
+  it('shows status fields on step 4', () => {
+    renderWithRouter(<AddApplicationForm />);
+    
+    // Navigate to step 4
+    fireEvent.click(screen.getByRole('button', { name: /next step/i })); // Step 2
+    fireEvent.click(screen.getByRole('button', { name: /next step/i })); // Step 3
+    fireEvent.click(screen.getByRole('button', { name: /next step/i })); // Step 4
+    
+    expect(screen.getByText('Application Status')).toBeInTheDocument();
+    expect(screen.getByLabelText(/current status/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/application date/i)).toBeInTheDocument();
+  });
+
+  it('shows review summary on step 5', () => {
+    renderWithRouter(<AddApplicationForm />);
+    
+    // Navigate to step 5
+    fireEvent.click(screen.getByRole('button', { name: /next step/i })); // Step 2
+    fireEvent.click(screen.getByRole('button', { name: /next step/i })); // Step 3
+    fireEvent.click(screen.getByRole('button', { name: /next step/i })); // Step 4
+    fireEvent.click(screen.getByRole('button', { name: /next step/i })); // Step 5
+    
+    expect(screen.getByText('Review Your Application')).toBeInTheDocument();
+    expect(screen.getByText('Please review all the details before submitting')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /submit application/i })).toBeInTheDocument();
+  });
+
+  it('allows navigation back to previous steps', () => {
+    renderWithRouter(<AddApplicationForm />);
+    
+    // Navigate forward
+    fireEvent.click(screen.getByRole('button', { name: /next step/i })); // Step 2
+    fireEvent.click(screen.getByRole('button', { name: /next step/i })); // Step 3
+    
+    expect(screen.getByText('Step 3 of 5')).toBeInTheDocument();
+    
+    // Navigate back
+    fireEvent.click(screen.getByRole('button', { name: /previous/i }));
+    expect(screen.getByText('Step 2 of 5')).toBeInTheDocument();
+    
+    fireEvent.click(screen.getByRole('button', { name: /previous/i }));
+    expect(screen.getByText('Step 1 of 5')).toBeInTheDocument();
   });
 
   it('shows loading state during parsing', async () => {
@@ -160,18 +235,65 @@ describe('AddApplicationForm', () => {
     });
   });
 
-  it('shows error when trying to parse empty URL', async () => {
+  it('shows error message when parsing fails', async () => {
+    const mockParseResult = {
+      successful: false,
+      errorMessage: 'Failed to extract job information',
+      source: 'UNKNOWN',
+    };
+
+    mockJobParsingService.parseJobUrl.mockResolvedValue(mockParseResult);
+
     renderWithRouter(<AddApplicationForm />);
     
+    const urlInput = screen.getByLabelText(/job url/i);
     const parseButton = screen.getByRole('button', { name: /parse url/i });
     
-    // Try to click parse with empty URL (shouldn't be possible due to disabled state)
-    // But let's test the function directly by entering and clearing URL
-    const urlInput = screen.getByLabelText(/job url/i);
-    fireEvent.change(urlInput, { target: { value: 'https://example.com' } });
-    fireEvent.change(urlInput, { target: { value: '' } });
+    // Enter URL and click parse
+    fireEvent.change(urlInput, { target: { value: 'https://invalid-url.com' } });
+    fireEvent.click(parseButton);
     
-    // Button should be disabled
-    expect(parseButton).toBeDisabled();
+    // Wait for error to show
+    await waitFor(() => {
+      expect(screen.getByText(/failed to extract job information/i)).toBeInTheDocument();
+    });
+  });
+
+  it('completes full form flow and shows submit button', () => {
+    renderWithRouter(<AddApplicationForm />);
+    
+    // Step 1: Skip URL parsing
+    fireEvent.click(screen.getByRole('button', { name: /next step/i }));
+    
+    // Step 2: Fill required fields
+    fireEvent.change(screen.getByLabelText(/company/i), { target: { value: 'Test Company' } });
+    fireEvent.change(screen.getByLabelText(/job title/i), { target: { value: 'Software Engineer' } });
+    fireEvent.click(screen.getByRole('button', { name: /next step/i }));
+    
+    // Step 3: Skip compensation
+    fireEvent.click(screen.getByRole('button', { name: /next step/i }));
+    
+    // Step 4: Status is pre-filled
+    fireEvent.click(screen.getByRole('button', { name: /next step/i }));
+    
+    // Step 5: Review and submit
+    expect(screen.getByText('Review Your Application')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /submit application/i })).toBeInTheDocument();
+    expect(screen.getByText('Test Company')).toBeInTheDocument();
+    expect(screen.getByText('Software Engineer')).toBeInTheDocument();
+  });
+
+  it('shows step completion indicators', () => {
+    renderWithRouter(<AddApplicationForm />);
+    
+    // Step 1 should be active (highlighted)
+    const step1 = screen.getByText('1');
+    expect(step1.closest('div')).toHaveClass('bg-primary');
+    
+    // Navigate to step 2
+    fireEvent.click(screen.getByRole('button', { name: /next step/i }));
+    
+    // Step 1 should now show checkmark (completed)
+    expect(screen.getByText('Job Discovery').closest('div')?.querySelector('svg')).toBeInTheDocument();
   });
 }); 

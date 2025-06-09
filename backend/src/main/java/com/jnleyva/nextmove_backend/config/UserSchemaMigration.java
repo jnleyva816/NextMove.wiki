@@ -35,15 +35,23 @@ public class UserSchemaMigration implements ApplicationRunner {
             executeUpdateSafely("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_reset_token VARCHAR(255)");
             executeUpdateSafely("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_reset_expires_at TIMESTAMP");
             
+            // Add password setup completed column for OAuth flow
+            executeUpdateSafely("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_setup_completed BOOLEAN DEFAULT FALSE");
+            
             // Update existing records to have proper default values
             executeUpdateSafely("UPDATE users SET email_verified = FALSE WHERE email_verified IS NULL");
             executeUpdateSafely("UPDATE users SET newsletter_subscribed = FALSE WHERE newsletter_subscribed IS NULL");
             
+            // Set password_setup_completed to true for existing users who have passwords (local accounts)
+            executeUpdateSafely("UPDATE users SET password_setup_completed = TRUE WHERE password IS NOT NULL AND password != ''");
+            executeUpdateSafely("UPDATE users SET password_setup_completed = FALSE WHERE password IS NULL OR password = ''");
+            
             // Try to make nullable=false columns NOT NULL (this might fail if columns don't exist yet)
             executeUpdateSafely("ALTER TABLE users ALTER COLUMN email_verified SET NOT NULL");
             executeUpdateSafely("ALTER TABLE users ALTER COLUMN newsletter_subscribed SET NOT NULL");
+            executeUpdateSafely("ALTER TABLE users ALTER COLUMN password_setup_completed SET NOT NULL");
             
-            System.out.println("Successfully updated users table schema!");
+            System.out.println("Users table schema migration completed successfully.");
         } catch (Exception e) {
             System.err.println("Error updating users table schema: " + e.getMessage());
             e.printStackTrace();

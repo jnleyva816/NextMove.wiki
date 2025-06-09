@@ -111,70 +111,142 @@ function Statistics() {
     value: count
   }));
 
+  // Calculate key metrics for hero cards
+  const activeApplications = (currentStatusDistribution.Applied || 0) + (currentStatusDistribution.Interviewing || 0);
+  const totalInterviews = stats.interviewStats?.totalInterviews || 0;
+  const interviewRate = stats.interviewStats?.conversionRate || 0;
+
   return (
     <div className="min-h-screen bg-light-background dark:bg-dark-background">
       <MenuBar />
       
       <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
         <div className="px-4 py-6 sm:px-0">
-          <h1 className="text-3xl font-bold text-light-text dark:text-dark-text mb-8">Application Analytics</h1>
-
-          {/* Overview Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-12">
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 p-6 rounded-xl shadow-lg border border-blue-200 dark:border-blue-700">
-              <h3 className="text-sm font-medium text-blue-700 dark:text-blue-300 mb-2">Total Applications</h3>
-              <p className="text-3xl font-bold text-blue-900 dark:text-blue-100">{stats.total}</p>
-              <div className="mt-2 text-xs text-blue-600 dark:text-blue-400">All time submissions</div>
-            </div>
-            <div className="bg-gradient-to-br from-orange-50 to-amber-100 dark:from-orange-900 dark:to-amber-900 p-6 rounded-xl shadow-lg border border-orange-200 dark:border-orange-700">
-              <h3 className="text-sm font-medium text-orange-700 dark:text-orange-300 mb-2">Currently Interviewing</h3>
-              <p className="text-3xl font-bold text-orange-900 dark:text-orange-100">{currentStatusDistribution.Interviewing || 0}</p>
-              <div className="mt-2 text-xs text-orange-600 dark:text-orange-400">Active interview process</div>
-            </div>
-            <div className="bg-gradient-to-br from-green-50 to-emerald-100 dark:from-green-900 dark:to-emerald-900 p-6 rounded-xl shadow-lg border border-green-200 dark:border-green-700">
-              <h3 className="text-sm font-medium text-green-700 dark:text-green-300 mb-2">Success Rate</h3>
-              <p className="text-3xl font-bold text-green-900 dark:text-green-100">{stats.successRate}%</p>
-              <div className="mt-2 text-xs text-green-600 dark:text-green-400">Offers received</div>
-            </div>
-            <div className="bg-gradient-to-br from-purple-50 to-violet-100 dark:from-purple-900 dark:to-violet-900 p-6 rounded-xl shadow-lg border border-purple-200 dark:border-purple-700">
-              <h3 className="text-sm font-medium text-purple-700 dark:text-purple-300 mb-2">Avg Response Time</h3>
-              <p className="text-3xl font-bold text-purple-900 dark:text-purple-100">{stats.averageResponseTime} days</p>
-              <div className="mt-2 text-xs text-purple-600 dark:text-purple-400">Days to hear back</div>
-            </div>
-            <div className="bg-gradient-to-br from-teal-50 to-cyan-100 dark:from-teal-900 dark:to-cyan-900 p-6 rounded-xl shadow-lg border border-teal-200 dark:border-teal-700">
-              <h3 className="text-sm font-medium text-teal-700 dark:text-teal-300 mb-2">Active Applications</h3>
-              <p className="text-3xl font-bold text-teal-900 dark:text-teal-100">
-                {(currentStatusDistribution.Applied || 0) + (currentStatusDistribution.Interviewing || 0)}
-              </p>
-              <div className="mt-2 text-xs text-teal-600 dark:text-teal-400">In progress</div>
-            </div>
+          {/* Hero Header */}
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-light-text dark:text-dark-text mb-3">Application Analytics</h1>
+            <p className="text-lg text-light-text-secondary dark:text-dark-text-secondary">Track your job search journey and optimize your strategy</p>
           </div>
 
-          {/* Interview Overview Cards */}
-          {stats.interviewStats && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-              <div className="bg-gradient-to-br from-cyan-50 to-teal-100 dark:from-cyan-900 dark:to-teal-900 p-6 rounded-xl shadow-lg border-l-4 border-cyan-500">
-                <h3 className="text-sm font-medium text-cyan-700 dark:text-cyan-300 mb-2">Total Interviews</h3>
-                <p className="text-3xl font-bold text-cyan-900 dark:text-cyan-100">{stats.interviewStats.totalInterviews}</p>
-                <div className="mt-2 text-xs text-cyan-600 dark:text-cyan-400">All interviews scheduled</div>
+          {/* Key Metrics Hero Cards - Only 3 most important */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            {/* Total Applications - Primary Metric */}
+            <div className="relative bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5 dark:from-primary/10 dark:via-secondary/10 dark:to-accent/10 rounded-3xl p-8 shadow-xl border border-primary/20 dark:border-primary/30 overflow-hidden group">
+              {/* Background Pattern */}
+              <div className="absolute inset-0 opacity-5">
+                <svg className="w-full h-full" fill="currentColor" viewBox="0 0 100 100">
+                  <defs>
+                    <pattern id="hero-pattern-1" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                      <rect x="0" y="0" width="4" height="4" className="text-primary"/>
+                    </pattern>
+                  </defs>
+                  <rect width="100" height="100" fill="url(#hero-pattern-1)"/>
+                </svg>
               </div>
-              <div className="bg-gradient-to-br from-cyan-50 to-teal-100 dark:from-cyan-900 dark:to-teal-900 p-6 rounded-xl shadow-lg border-l-4 border-cyan-500">
-                <h3 className="text-sm font-medium text-cyan-700 dark:text-cyan-300 mb-2">Interview Rate</h3>
-                <p className="text-3xl font-bold text-cyan-900 dark:text-cyan-100">{stats.interviewStats.conversionRate}%</p>
-                <div className="mt-2 text-xs text-cyan-600 dark:text-cyan-400">Applications to interviews</div>
-              </div>
-              <div className="bg-gradient-to-br from-cyan-50 to-teal-100 dark:from-cyan-900 dark:to-teal-900 p-6 rounded-xl shadow-lg border-l-4 border-cyan-500">
-                <h3 className="text-sm font-medium text-cyan-700 dark:text-cyan-300 mb-2">Upcoming Interviews</h3>
-                <p className="text-3xl font-bold text-cyan-900 dark:text-cyan-100">{stats.interviewStats.upcoming}</p>
-                <div className="mt-2 text-xs text-cyan-600 dark:text-cyan-400">Scheduled ahead</div>
-              </div>
-              <div className="bg-gradient-to-br from-cyan-50 to-teal-100 dark:from-cyan-900 dark:to-teal-900 p-6 rounded-xl shadow-lg border-l-4 border-cyan-500">
-                <h3 className="text-sm font-medium text-cyan-700 dark:text-cyan-300 mb-2">Avg per Application</h3>
-                <p className="text-3xl font-bold text-cyan-900 dark:text-cyan-100">{stats.interviewStats.averagePerApplication}</p>
-                <div className="mt-2 text-xs text-cyan-600 dark:text-cyan-400">Interviews per app</div>
+              
+              <div className="relative">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-3 bg-primary/10 rounded-2xl">
+                    <svg className="h-8 w-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-4xl font-bold text-primary group-hover:scale-110 transition-transform duration-300">{stats.total}</div>
+                    <div className="text-sm text-light-text-secondary dark:text-dark-text-secondary">Total Applications</div>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-light-text-secondary dark:text-dark-text-secondary">Active</span>
+                    <span className="font-semibold text-light-text dark:text-dark-text">{activeApplications}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-light-text-secondary dark:text-dark-text-secondary">Success Rate</span>
+                    <span className="font-semibold text-green-600 dark:text-green-400">{stats.successRate}%</span>
+                  </div>
+                </div>
               </div>
             </div>
-          )}
+
+            {/* Interview Performance - Secondary Metric */}
+            <div className="relative bg-gradient-to-br from-secondary/5 via-accent/5 to-primary/5 dark:from-secondary/10 dark:via-accent/10 dark:to-primary/10 rounded-3xl p-8 shadow-xl border border-secondary/20 dark:border-secondary/30 overflow-hidden group">
+              {/* Background Pattern */}
+              <div className="absolute inset-0 opacity-5">
+                <svg className="w-full h-full" fill="currentColor" viewBox="0 0 100 100">
+                  <defs>
+                    <pattern id="hero-pattern-2" x="0" y="0" width="15" height="15" patternUnits="userSpaceOnUse">
+                      <circle cx="7.5" cy="7.5" r="2" className="text-secondary"/>
+                    </pattern>
+                  </defs>
+                  <rect width="100" height="100" fill="url(#hero-pattern-2)"/>
+                </svg>
+              </div>
+              
+              <div className="relative">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-3 bg-secondary/10 rounded-2xl">
+                    <svg className="h-8 w-8 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+                    </svg>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-4xl font-bold text-secondary group-hover:scale-110 transition-transform duration-300">{totalInterviews}</div>
+                    <div className="text-sm text-light-text-secondary dark:text-dark-text-secondary">Total Interviews</div>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-light-text-secondary dark:text-dark-text-secondary">Interview Rate</span>
+                    <span className="font-semibold text-light-text dark:text-dark-text">{interviewRate}%</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-light-text-secondary dark:text-dark-text-secondary">Upcoming</span>
+                    <span className="font-semibold text-secondary">{stats.interviewStats?.upcoming || 0}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Response Time - Tertiary Metric */}
+            <div className="relative bg-gradient-to-br from-accent/5 via-primary/5 to-secondary/5 dark:from-accent/10 dark:via-primary/10 dark:to-secondary/10 rounded-3xl p-8 shadow-xl border border-accent/20 dark:border-accent/30 overflow-hidden group">
+              {/* Background Pattern */}
+              <div className="absolute inset-0 opacity-5">
+                <svg className="w-full h-full" fill="currentColor" viewBox="0 0 100 100">
+                  <defs>
+                    <pattern id="hero-pattern-3" x="0" y="0" width="25" height="25" patternUnits="userSpaceOnUse">
+                      <polygon points="12.5,3 23,20 2,20" className="text-accent"/>
+                    </pattern>
+                  </defs>
+                  <rect width="100" height="100" fill="url(#hero-pattern-3)"/>
+                </svg>
+              </div>
+              
+              <div className="relative">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-3 bg-accent/10 rounded-2xl">
+                    <svg className="h-8 w-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-4xl font-bold text-accent group-hover:scale-110 transition-transform duration-300">{stats.averageResponseTime}</div>
+                    <div className="text-sm text-light-text-secondary dark:text-dark-text-secondary">Avg Response Days</div>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-light-text-secondary dark:text-dark-text-secondary">Currently Interviewing</span>
+                    <span className="font-semibold text-light-text dark:text-dark-text">{currentStatusDistribution.Interviewing || 0}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-light-text-secondary dark:text-dark-text-secondary">Offers Received</span>
+                    <span className="font-semibold text-green-600 dark:text-green-400">{currentStatusDistribution.Offered || 0}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
           {/* Application Flow Cards - Visible on all screen sizes */}
           <div className="mb-12">

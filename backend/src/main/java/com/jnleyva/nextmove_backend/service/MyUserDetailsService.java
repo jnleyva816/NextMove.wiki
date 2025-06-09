@@ -39,26 +39,45 @@ public class MyUserDetailsService implements UserDetailsService {
         }
 
         User user = userOptional.get();
-        if (user.getPassword() == null || user.getPassword().trim().isEmpty()) {
-            logger.error("User {} has no password set", username);
-            throw new UsernameNotFoundException("User has no password set");
+        
+        // Check if user has password (local authentication) or OAuth provider (OAuth authentication)
+        boolean hasPassword = user.getPassword() != null && !user.getPassword().trim().isEmpty();
+        boolean isOAuthUser = user.getOauthProvider() != null && !user.getOauthProvider().trim().isEmpty();
+        
+        if (!hasPassword && !isOAuthUser) {
+            logger.warn("User {} has no password and no OAuth provider set - may be incomplete user data", username);
+            // Instead of throwing an exception, create a disabled user
+            // This prevents OAuth2 flows from being blocked
+            Collection<? extends GrantedAuthority> authorities = Collections.emptyList();
+            return new org.springframework.security.core.userdetails.User(
+                username, 
+                "", // empty password
+                false, // enabled = false
+                true, // accountNonExpired
+                true, // credentialsNonExpired
+                true, // accountNonLocked
+                authorities
+            );
         }
 
-        logger.debug("Found user: {} with role: {}", username, user.getRole());
+        logger.debug("Found user: {} with role: {} (OAuth: {}, Local: {})", 
+                    username, user.getRole(), isOAuthUser, hasPassword);
 
         Collection<? extends GrantedAuthority> authorities = getAuthorities(user);
         logger.debug("User authorities: {}", authorities);
 
-        // Create UserDetails with the encoded password from the database
-        return org.springframework.security.core.userdetails.User
-                .withUsername(user.getUsername())
-                .password(user.getPassword())
-                .authorities(authorities)
-                .accountExpired(false)
-                .accountLocked(user.isAccountLocked())
-                .credentialsExpired(false)
-                .disabled(false)
-                .build();
+        // Create UserDetails with the encoded password from the database (or placeholder for OAuth users)
+        String passwordForUserDetails = hasPassword ? user.getPassword() : "";
+        
+        return new org.springframework.security.core.userdetails.User(
+            username, 
+            passwordForUserDetails,
+            true, // enabled
+            true, // accountNonExpired
+            true, // credentialsNonExpired
+            !user.isAccountLocked(), // accountNonLocked
+            authorities
+        );
     }
 
     private Collection<? extends GrantedAuthority> getAuthorities(User user) {

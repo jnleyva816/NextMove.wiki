@@ -9,6 +9,9 @@ import LandingPage from './pages/LandingPage';
 import Login from './components/Login';
 import Register from './components/Register';
 import AddApplicationForm from './components/AddApplicationForm';
+import OAuth2Success from './pages/OAuth2Success';
+import OAuth2Error from './pages/OAuth2Error';
+import OAuth2PasswordSetup from './pages/OAuth2PasswordSetup';
 import { authService } from './services/authService';
 import { ThemeProvider } from './theme/ThemeContext';
 import { useTheme } from './theme/useTheme';
@@ -52,6 +55,9 @@ export function AppRoutes() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/auth/oauth2/success" element={<OAuth2Success />} />
+        <Route path="/auth/oauth2/error" element={<OAuth2Error />} />
+        <Route path="/auth/oauth2/password-setup" element={<OAuth2PasswordSetup />} />
         <Route path="/profile-setup" element={<ProfileSetupPage />} />
         <Route
           path="/dashboard"
@@ -125,4 +131,4 @@ function App() {
   );
 }
 
-export default App;
+export default App; 

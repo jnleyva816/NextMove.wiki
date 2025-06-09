@@ -201,101 +201,181 @@ function ApplicationsView({ applications, onApplicationsChange, isLoading, error
 
   // Render applications in list view
   const renderListApplications = (apps: JobApplication[]) => (
-    <ul className="divide-y divide-light-border dark:divide-dark-border">
+    <div className="space-y-4">
       {apps.map((application) => (
-        <li 
+        <div 
           key={application.id}
           data-testid={`application-${application.id}`}
-          className="px-4 py-4 sm:px-6 hover:bg-light-background/50 dark:hover:bg-dark-background/50 cursor-pointer transition-colors"
+          className="group bg-light-surface dark:bg-dark-surface shadow-md rounded-xl p-6 hover:shadow-xl cursor-pointer transition-all duration-300 hover:scale-[1.02] border border-light-border/50 dark:border-dark-border/50 hover:border-primary/30 dark:hover:border-primary/30"
           onClick={() => handleApplicationClick(application.id)}
         >
-          <div className="flex flex-col space-y-4">
-            <div className="flex justify-between items-start">
-              <div className="flex-1">
-                <h3 className="text-lg font-medium text-light-text dark:text-dark-text hover:text-primary">
+          <div className="flex flex-col lg:flex-row lg:items-center space-y-4 lg:space-y-0 lg:space-x-6">
+            {/* Company logo and basic info */}
+            <div className="flex items-center space-x-4 lg:min-w-0 lg:flex-1">
+              <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-primary/20 to-accent/20 rounded-xl flex items-center justify-center">
+                <span className="text-xl font-bold text-primary">
+                  {application.company.charAt(0).toUpperCase()}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-xl font-semibold text-light-text dark:text-dark-text group-hover:text-primary transition-colors">
                   {application.jobTitle}
                 </h3>
-                <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
+                <p className="text-lg text-light-text-secondary dark:text-dark-text-secondary">
                   {application.company}
                 </p>
-                <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
-                  {application.location}
-                </p>
+                <div className="flex items-center mt-2 text-sm text-light-text-secondary dark:text-dark-text-secondary">
+                  <svg className="w-4 h-4 mr-2 text-primary/60" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                  </svg>
+                  <span>{application.location}</span>
+                </div>
               </div>
-              {!groupByStatus && (
-                <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(application.status)}`}>
-                  {application.status}
-                </span>
-              )}
             </div>
             
-            <div className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
-              <p className="mb-2 line-clamp-2">{application.description}</p>
-              <div className="flex flex-wrap gap-4">
-                <span>Applied: {new Date(application.applicationDate + 'T00:00:00').toLocaleDateString()}</span>
-                <span>Compensation: ${application.compensation.toLocaleString()}</span>
-                <span 
-                  className="text-primary hover:text-primary/80 cursor-pointer"
-                  onClick={(e) => handleJobLinkClick(e, application.url)}
-                >
-                  View Job Posting
+            {/* Status badge */}
+            {!groupByStatus && (
+              <div className="lg:flex-shrink-0">
+                <span className={`inline-block px-4 py-2 text-sm font-semibold rounded-full ${getStatusColor(application.status)}`}>
+                  {application.status}
                 </span>
+              </div>
+            )}
+            
+            {/* Key metrics */}
+            <div className="flex flex-wrap gap-4 lg:flex-shrink-0 lg:min-w-max">
+              <div className="flex items-center text-sm">
+                <svg className="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
+                </svg>
+                <span className="font-semibold text-green-600 dark:text-green-400">
+                  ${application.compensation.toLocaleString()}
+                </span>
+              </div>
+              
+              <div className="flex items-center text-sm text-light-text-secondary dark:text-dark-text-secondary">
+                <svg className="w-4 h-4 mr-2 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
+                </svg>
+                <span>Applied {new Date(application.applicationDate + 'T00:00:00').toLocaleDateString()}</span>
               </div>
             </div>
           </div>
-        </li>
+          
+          {/* Description */}
+          <div className="mt-4 pt-4 border-t border-light-border/50 dark:border-dark-border/50">
+            <p className="text-sm text-light-text dark:text-dark-text line-clamp-2 leading-relaxed mb-4">
+              {application.description}
+            </p>
+            
+            {/* Action buttons */}
+            <div className="flex items-center justify-between">
+              <button
+                className="text-primary hover:text-primary/80 text-sm font-medium flex items-center group-hover:scale-105 transition-transform"
+                onClick={(e) => handleJobLinkClick(e, application.url)}
+              >
+                <span>View Job Posting</span>
+                <svg className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-0.5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
+              
+              <div className="text-xs text-light-text-secondary dark:text-dark-text-secondary">
+                Click anywhere to view details
+              </div>
+            </div>
+          </div>
+        </div>
       ))}
-    </ul>
+    </div>
   );
 
   // Render applications in grid view
   const renderGridApplications = (apps: JobApplication[]) => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       {apps.map((application) => (
         <div
           key={application.id}
           data-testid={`application-${application.id}`}
-          className="bg-light-surface dark:bg-dark-surface shadow-sm rounded-lg p-6 hover:shadow-md cursor-pointer transition-shadow"
+          className="group bg-light-surface dark:bg-dark-surface shadow-md rounded-xl p-6 hover:shadow-xl cursor-pointer transition-all duration-300 hover:scale-105 border border-light-border/50 dark:border-dark-border/50 hover:border-primary/30 dark:hover:border-primary/30"
           onClick={() => handleApplicationClick(application.id)}
         >
+          {/* Header with company logo and status */}
           <div className="flex justify-between items-start mb-4">
-            <div className="flex-1">
-              <h3 className="text-lg font-medium text-light-text dark:text-dark-text hover:text-primary">
-                {application.jobTitle}
-              </h3>
-              <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
-                {application.company}
-              </p>
+            <div className="flex items-center space-x-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-lg flex items-center justify-center">
+                <span className="text-lg font-bold text-primary">
+                  {application.company.charAt(0).toUpperCase()}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-lg font-semibold text-light-text dark:text-dark-text group-hover:text-primary transition-colors truncate">
+                  {application.jobTitle}
+                </h3>
+                <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary truncate">
+                  {application.company}
+                </p>
+              </div>
             </div>
             {!groupByStatus && (
-              <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(application.status)}`}>
+              <span className={`px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap ${getStatusColor(application.status)}`}>
                 {application.status}
               </span>
             )}
           </div>
           
-          <div className="space-y-2">
-            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
-              📍 {application.location}
-            </p>
-            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
-              💰 ${application.compensation.toLocaleString()}
-            </p>
-            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
-              📅 Applied: {new Date(application.applicationDate + 'T00:00:00').toLocaleDateString()}
+          {/* Content */}
+          <div className="space-y-3 mb-4">
+            <div className="flex items-center text-sm text-light-text-secondary dark:text-dark-text-secondary">
+              <svg className="w-4 h-4 mr-2 text-primary/60" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+              </svg>
+              <span className="truncate">{application.location}</span>
+            </div>
+            
+            <div className="flex items-center text-sm text-light-text-secondary dark:text-dark-text-secondary">
+              <svg className="w-4 h-4 mr-2 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
+              </svg>
+              <span className="font-medium text-green-600 dark:text-green-400">
+                ${application.compensation.toLocaleString()}
+              </span>
+            </div>
+            
+            <div className="flex items-center text-sm text-light-text-secondary dark:text-dark-text-secondary">
+              <svg className="w-4 h-4 mr-2 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
+              </svg>
+              <span>Applied {new Date(application.applicationDate + 'T00:00:00').toLocaleDateString()}</span>
+            </div>
+          </div>
+          
+          {/* Description preview */}
+          <div className="mb-4">
+            <p className="text-sm text-light-text dark:text-dark-text line-clamp-3 leading-relaxed">
+              {application.description}
             </p>
           </div>
           
-          <div className="mt-4 pt-4 border-t border-light-border dark:border-dark-border">
-            <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary line-clamp-2 mb-2">
-              {application.description}
-            </p>
-            <button
-              className="text-primary hover:text-primary/80 text-sm font-medium"
-              onClick={(e) => handleJobLinkClick(e, application.url)}
-            >
-              View Job Posting →
-            </button>
+          {/* Footer with action button */}
+          <div className="pt-4 border-t border-light-border/50 dark:border-dark-border/50">
+            <div className="flex items-center justify-between">
+              <button
+                className="text-primary hover:text-primary/80 text-sm font-medium flex items-center group-hover:scale-105 transition-transform"
+                onClick={(e) => handleJobLinkClick(e, application.url)}
+              >
+                <span>View Job</span>
+                <svg className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-0.5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
+              
+              <div className="text-xs text-light-text-secondary dark:text-dark-text-secondary">
+                Click to view details
+              </div>
+            </div>
           </div>
         </div>
       ))}
@@ -566,7 +646,7 @@ function ApplicationsView({ applications, onApplicationsChange, isLoading, error
                   </div>
                   
                   {viewMode === 'list' ? (
-                    <div className="bg-light-surface dark:bg-dark-surface shadow overflow-hidden sm:rounded-md">
+                    <div>
                       {renderListApplications(statusApps)}
                     </div>
                   ) : (
@@ -576,10 +656,7 @@ function ApplicationsView({ applications, onApplicationsChange, isLoading, error
               ))}
             </div>
           ) : viewMode === 'list' ? (
-            <div 
-              data-testid="list-view"
-              className="bg-light-surface dark:bg-dark-surface shadow overflow-hidden sm:rounded-md"
-            >
+            <div data-testid="list-view">
               {renderListApplications(filteredAndSortedApplications)}
             </div>
           ) : (

@@ -21,12 +21,19 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.web.AuthorizationRequestRepository;
+import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizationRequestRepository;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.cors.CorsConfiguration;
 import java.util.Arrays;
+import org.springframework.beans.factory.annotation.Value;
+
+import com.jnleyva.nextmove_backend.service.CustomOAuth2UserService;
+import com.jnleyva.nextmove_backend.service.CustomOidcUserService;
 
 @Configuration
 @EnableWebSecurity
@@ -42,6 +49,18 @@ public class SecurityConfig {
     @Autowired
     private UserDetailsService userDetailsService;
 
+    @Autowired
+    private CustomOAuth2UserService customOAuth2UserService;
+
+    @Autowired
+    private CustomOidcUserService customOidcUserService;
+
+    @Autowired
+    private OAuth2SuccessHandler oauth2SuccessHandler;
+
+    @Value("${app.base-url:http://localhost:5173}")
+    private String frontendUrl;
+
     @Bean
     @Primary
     public PasswordEncoder passwordEncoder() {
@@ -53,6 +72,58 @@ public class SecurityConfig {
         boolean matches = encoder.matches(testPassword, encoded);
         logger.debug("Password encoder test - encoded length: {}, matches: {}", encoded.length(), matches);
         return encoder;
+    }
+
+    /**
+     * Authorization request repository for OAuth2 flow.
+     * This ensures that authorization requests are properly stored and retrieved
+     * to prevent "authorization_request_not_found" errors.
+     */
+    @Bean
+    public AuthorizationRequestRepository<OAuth2AuthorizationRequest> authorizationRequestRepository() {
+        logger.info("Configuring OAuth2 authorization request repository with enhanced logging");
+        
+        // Create a custom repository with logging for debugging
+        return new AuthorizationRequestRepository<OAuth2AuthorizationRequest>() {
+            private final HttpSessionOAuth2AuthorizationRequestRepository delegate = 
+                new HttpSessionOAuth2AuthorizationRequestRepository();
+            
+            @Override
+            public OAuth2AuthorizationRequest loadAuthorizationRequest(
+                    jakarta.servlet.http.HttpServletRequest request) {
+                OAuth2AuthorizationRequest authRequest = delegate.loadAuthorizationRequest(request);
+                logger.debug("Loading authorization request - State: {}, Found: {}", 
+                           request.getParameter("state"), authRequest != null);
+                if (authRequest != null) {
+                    logger.debug("Authorization request details - Client ID: {}, Redirect URI: {}", 
+                               authRequest.getClientId(), authRequest.getRedirectUri());
+                }
+                return authRequest;
+            }
+            
+            @Override
+            public void saveAuthorizationRequest(OAuth2AuthorizationRequest authorizationRequest,
+                    jakarta.servlet.http.HttpServletRequest request,
+                    jakarta.servlet.http.HttpServletResponse response) {
+                if (authorizationRequest != null) {
+                    logger.debug("Saving authorization request - State: {}, Client ID: {}", 
+                               authorizationRequest.getState(), authorizationRequest.getClientId());
+                } else {
+                    logger.debug("Removing authorization request from session");
+                }
+                delegate.saveAuthorizationRequest(authorizationRequest, request, response);
+            }
+            
+            @Override
+            public OAuth2AuthorizationRequest removeAuthorizationRequest(
+                    jakarta.servlet.http.HttpServletRequest request,
+                    jakarta.servlet.http.HttpServletResponse response) {
+                OAuth2AuthorizationRequest authRequest = delegate.removeAuthorizationRequest(request, response);
+                logger.debug("Removing authorization request - State: {}, Found: {}", 
+                           request.getParameter("state"), authRequest != null);
+                return authRequest;
+            }
+        };
     }
 
     @Bean
@@ -70,7 +141,10 @@ public class SecurityConfig {
                 return config;
             }))
             .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                // Use STATELESS for API endpoints but IF_REQUIRED for OAuth2 flow
+                .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                .maximumSessions(10) // Allow multiple sessions for OAuth2 flows
+                .maxSessionsPreventsLogin(false)
             )
             .authorizeHttpRequests(auth -> auth
                 // Public endpoints
@@ -87,6 +161,8 @@ public class SecurityConfig {
                 .requestMatchers("/webjars/**").permitAll()
                 // Actuator endpoints (if enabled)
                 .requestMatchers("/actuator/**").permitAll()
+                // OAuth2 endpoints
+                .requestMatchers("/oauth2/**", "/login/oauth2/**", "/api/auth/oauth2/**").permitAll()
                 // Admin endpoints - require ADMIN role
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 // Newsletter admin endpoints - require ADMIN role  
@@ -97,10 +173,29 @@ public class SecurityConfig {
                 // Default: require authentication
                 .anyRequest().authenticated()
             )
+            .oauth2Login(oauth2 -> oauth2
+                .authorizationEndpoint(authorization -> authorization
+                    .baseUri("/oauth2/authorization")
+                    .authorizationRequestRepository(authorizationRequestRepository())
+                )
+                .redirectionEndpoint(redirection -> redirection
+                    .baseUri("/login/oauth2/code/*")
+                )
+                .userInfoEndpoint(userInfo -> userInfo
+                    .userService(customOAuth2UserService)
+                    .oidcUserService(customOidcUserService)
+                )
+                .successHandler(oauth2SuccessHandler)
+                .failureHandler((request, response, exception) -> {
+                    logger.error("OAuth2 authentication failed: {}", exception.getMessage(), exception);
+                    // Use configurable frontend URL instead of hardcoded one
+                    response.sendRedirect(frontendUrl + "/auth/oauth2/error");
+                })
+            )
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
-        logger.info("Security configuration initialized with debug and static resources access");
+        logger.info("Security configuration initialized with OAuth2 authorization request repository");
         return http.build();
     }
 

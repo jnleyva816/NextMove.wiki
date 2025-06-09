@@ -4,6 +4,404 @@ import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import { TypeAnimation } from 'react-type-animation';
 import { useRef } from 'react';
 
+interface FlowConnection {
+  from: string;
+  to: string;
+  value: number;
+  color: string;
+}
+
+// Interactive Journey Flow Component for Landing Page
+const InteractiveJourneyFlow = () => {
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [isHovering, setIsHovering] = useState(false);
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  // Hardcoded demo data
+  const demoStats = {
+    total: 15,
+    applied: 3,
+    interviewing: 4,
+    offered: 2,
+    rejected: 6,
+    totalInterviews: 8
+  };
+
+  // Flow nodes with hardcoded data
+  const flowNodes = [
+    {
+      id: 'applications',
+      title: 'Applications',
+      value: demoStats.total,
+      percentage: 100,
+      color: '#667eea',
+      icon: '📝',
+      x: 80,
+      y: 300
+    },
+    {
+      id: 'pending',
+      title: 'Applied',
+      value: demoStats.applied,
+      percentage: Math.round((demoStats.applied / demoStats.total) * 100),
+      color: '#fcd34d',
+      icon: '⏳',
+      x: 450,
+      y: 80
+    },
+    {
+      id: 'interviewing',
+      title: 'Interviewing',
+      value: demoStats.interviewing,
+      percentage: Math.round((demoStats.interviewing / demoStats.total) * 100),
+      color: '#fb923c',
+      icon: '🎤',
+      x: 450,
+      y: 240
+    },
+    {
+      id: 'interviews',
+      title: 'Total Interviews',
+      value: demoStats.totalInterviews,
+      percentage: Math.round((demoStats.totalInterviews / demoStats.total) * 100),
+      color: '#e879f9',
+      icon: '💼',
+      x: 750,
+      y: 240
+    },
+    {
+      id: 'offers',
+      title: 'Offers',
+      value: demoStats.offered,
+      percentage: Math.round((demoStats.offered / demoStats.total) * 100),
+      color: '#43e97b',
+      icon: '🎉',
+      x: 450,
+      y: 400
+    },
+    {
+      id: 'rejected',
+      title: 'Rejected',
+      value: demoStats.rejected,
+      percentage: Math.round((demoStats.rejected / demoStats.total) * 100),
+      color: '#ef4444',
+      icon: '❌',
+      x: 450,
+      y: 560
+    }
+  ];
+
+  // Flow connections with hardcoded data
+  const flowConnections = [
+    {
+      from: 'applications',
+      to: 'pending',
+      value: demoStats.applied,
+      color: '#fcd34d'
+    },
+    {
+      from: 'applications',
+      to: 'interviewing',
+      value: demoStats.interviewing,
+      color: '#fb923c'
+    },
+    {
+      from: 'interviewing',
+      to: 'interviews',
+      value: demoStats.totalInterviews,
+      color: '#e879f9'
+    },
+    {
+      from: 'applications',
+      to: 'offers',
+      value: demoStats.offered,
+      color: '#43e97b'
+    },
+    {
+      from: 'applications',
+      to: 'rejected',
+      value: demoStats.rejected,
+      color: '#ef4444'
+    }
+  ];
+
+  // Create SVG flow paths
+  const createFlowPath = (connection: FlowConnection) => {
+    const fromNode = flowNodes.find(n => n.id === connection.from);
+    const toNode = flowNodes.find(n => n.id === connection.to);
+    if (!fromNode || !toNode) return '';
+    
+    const fromX = fromNode.x + 120;
+    const fromY = fromNode.y + 40;
+    const toX = toNode.x;
+    const toY = toNode.y + 40;
+    
+    const midX = (fromX + toX) / 2;
+    const controlX1 = fromX + (midX - fromX) * 0.7;
+    const controlX2 = toX - (toX - midX) * 0.7;
+    
+    return `M ${fromX} ${fromY} C ${controlX1} ${fromY} ${controlX2} ${toY} ${toX} ${toY}`;
+  };
+
+  // Mouse event handlers
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (isDragging) {
+      setPan({
+        x: e.clientX - dragStart.x,
+        y: e.clientY - dragStart.y
+      });
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  // Only handle wheel events when hovering over the component
+  const handleWheel = (e: React.WheelEvent) => {
+    if (!isHovering) return; // Don't handle wheel events if not hovering
+    
+    e.preventDefault();
+    const zoomFactor = 0.1;
+    const newZoom = e.deltaY > 0 
+      ? Math.max(0.5, zoom - zoomFactor)
+      : Math.min(3, zoom + zoomFactor);
+    setZoom(newZoom);
+  };
+
+  const resetView = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
+
+  return (
+    <div className="relative bg-light-surface dark:bg-dark-surface rounded-lg border border-light-border dark:border-dark-border overflow-hidden">
+      {/* Controls */}
+      <div className="absolute top-4 right-4 z-10 flex gap-2">
+        <button
+          onClick={() => setZoom(Math.min(3, zoom + 0.2))}
+          className="bg-primary text-white p-2 rounded hover:bg-primary/90 transition-colors shadow-lg"
+          title="Zoom In"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+        </button>
+        <button
+          onClick={() => setZoom(Math.max(0.5, zoom - 0.2))}
+          className="bg-primary text-white p-2 rounded hover:bg-primary/90 transition-colors shadow-lg"
+          title="Zoom Out"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 12H6" />
+          </svg>
+        </button>
+        <button
+          onClick={resetView}
+          className="bg-secondary text-white p-2 rounded hover:bg-secondary/90 transition-colors shadow-lg"
+          title="Reset View"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Instructions */}
+      <div className="absolute top-4 left-4 z-10 bg-black/50 text-white text-xs p-2 rounded">
+        <div>🖱️ Drag to pan</div>
+        <div>🔍 {isHovering ? 'Scroll to zoom' : 'Hover to zoom'}</div>
+      </div>
+
+      {/* SVG Flow Chart */}
+      <div 
+        className={`w-full h-96 overflow-hidden ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={() => {
+          handleMouseUp();
+          setIsHovering(false);
+        }}
+        onMouseEnter={() => setIsHovering(true)}
+        onWheel={handleWheel}
+      >
+        <svg
+          ref={svgRef}
+          className="w-full h-full"
+          viewBox="0 0 1000 650"
+          style={{
+            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            transition: isDragging ? 'none' : 'transform 0.2s ease-out'
+          }}
+        >
+          <defs>
+            {/* Gradient definitions */}
+            {flowConnections.map((connection, index) => (
+              <linearGradient key={index} id={`demoGradient-${index}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor={connection.color} stopOpacity="0.8" />
+                <stop offset="50%" stopColor={connection.color} stopOpacity="1" />
+                <stop offset="100%" stopColor={connection.color} stopOpacity="0.8" />
+              </linearGradient>
+            ))}
+            
+            {/* Node shadow filter */}
+            <filter id="demoNodeShadow" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="2" dy="4" stdDeviation="3" floodOpacity="0.3"/>
+            </filter>
+
+            {/* Animated flow pattern */}
+            <pattern id="flowPattern" x="0" y="0" width="20" height="4" patternUnits="userSpaceOnUse">
+              <rect width="10" height="4" fill="white" opacity="0.8" />
+              <rect x="10" width="10" height="4" fill="transparent" />
+            </pattern>
+          </defs>
+
+          {/* Animated background grid */}
+          <defs>
+            <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.1"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid)" className="text-light-text dark:text-dark-text" />
+
+          {/* Flow Lines */}
+          {flowConnections.map((connection, index) => {
+            const pathD = createFlowPath(connection);
+            const strokeWidth = Math.max(6, Math.min(20, connection.value * 1.5));
+            
+            return (
+              <g key={index}>
+                {/* Background flow line */}
+                <path
+                  d={pathD}
+                  stroke={connection.color}
+                  strokeWidth={strokeWidth}
+                  fill="none"
+                  opacity="0.3"
+                />
+                {/* Animated flow line */}
+                <path
+                  d={pathD}
+                  stroke={`url(#demoGradient-${index})`}
+                  strokeWidth={strokeWidth - 2}
+                  fill="none"
+                  strokeDasharray="15 10"
+                  opacity="0.8"
+                  style={{
+                    animation: `flowAnimation 3s linear infinite`,
+                    animationDelay: `${index * 0.5}s`
+                  }}
+                />
+              </g>
+            );
+          })}
+
+          {/* Flow Nodes */}
+          {flowNodes.map((node, index) => (
+            <g key={node.id}>
+              {/* Node background with hover effect */}
+              <circle
+                cx={node.x + 60}
+                cy={node.y + 40}
+                r="45"
+                fill={node.color}
+                opacity="0.1"
+                style={{
+                  animation: `pulseRing 4s ease-in-out infinite`,
+                  animationDelay: `${index * 0.3}s`
+                }}
+              />
+              
+              {/* Main node */}
+              <rect
+                x={node.x}
+                y={node.y}
+                width="120"
+                height="80"
+                rx="16"
+                fill={node.color}
+                filter="url(#demoNodeShadow)"
+                style={{
+                  animation: `nodeFloat 3s ease-in-out infinite`,
+                  animationDelay: `${index * 0.2}s`
+                }}
+              />
+              
+              {/* Node icon */}
+              <text
+                x={node.x + 60}
+                y={node.y + 30}
+                textAnchor="middle"
+                className="text-2xl"
+              >
+                {node.icon}
+              </text>
+              
+              {/* Node value */}
+              <text
+                x={node.x + 60}
+                y={node.y + 55}
+                textAnchor="middle"
+                className="text-lg font-bold fill-white"
+              >
+                {node.value}
+              </text>
+              
+              {/* Node title */}
+              <text
+                x={node.x + 60}
+                y={node.y + 95}
+                textAnchor="middle"
+                className="text-sm font-medium fill-light-text dark:fill-dark-text"
+              >
+                {node.title}
+              </text>
+              
+              {/* Node percentage */}
+              <text
+                x={node.x + 60}
+                y={node.y + 110}
+                textAnchor="middle"
+                className="text-xs fill-light-text-secondary dark:fill-dark-text-secondary"
+              >
+                {node.percentage}%
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+
+      {/* CSS Animations */}
+      <style>{`
+        @keyframes flowAnimation {
+          0% { stroke-dashoffset: 0; }
+          100% { stroke-dashoffset: -25; }
+        }
+        
+        @keyframes pulseRing {
+          0% { r: 45; opacity: 0.1; }
+          50% { r: 55; opacity: 0.05; }
+          100% { r: 45; opacity: 0.1; }
+        }
+        
+        @keyframes nodeFloat {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-3px); }
+        }
+      `}</style>
+    </div>
+  );
+};
+
 function LandingPage() {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -284,32 +682,7 @@ function LandingPage() {
             style={{ y }}
             className="mt-16 relative"
           >
-            <motion.div 
-              whileHover={{ scale: 1.02 }}
-              transition={{ duration: 0.3 }}
-              className="bg-light-surface dark:bg-dark-surface rounded-lg shadow-2xl p-6 border border-light-border dark:border-dark-border"
-            >
-              <div className="aspect-video bg-gradient-to-br from-primary/10 to-primary/5 rounded-lg flex items-center justify-center">
-                <div className="text-center">
-                  <motion.div 
-                    animate={{ 
-                      scale: [1, 1.05, 1]
-                    }}
-                    transition={{ 
-                      duration: 2,
-                      repeat: Infinity,
-                      repeatType: "reverse"
-                    }}
-                    className="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4"
-                  >
-                    <svg className="w-10 h-10 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                  </motion.div>
-                  <p className="text-light-text-secondary dark:text-dark-text-secondary">Interactive Dashboard Preview</p>
-                </div>
-              </div>
-            </motion.div>
+            <InteractiveJourneyFlow />
           </motion.div>
         </div>
       </section>

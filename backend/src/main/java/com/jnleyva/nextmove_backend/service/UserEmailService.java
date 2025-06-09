@@ -156,4 +156,31 @@ public class UserEmailService {
             log.error("Failed to send email verification success to user: {}", user.getEmail(), e);
         }
     }
+
+    /**
+     * Send account linked notification email when local account is linked to OAuth provider.
+     */
+    public void sendAccountLinkedNotification(User user, String provider) {
+        try {
+            Map<String, Object> variables = new HashMap<>();
+            variables.put("username", user.getUsername());
+            variables.put("provider", provider.toLowerCase());
+            variables.put("providerCapitalized", provider.substring(0, 1).toUpperCase() + provider.substring(1).toLowerCase());
+            variables.put("loginUrl", emailConfig.getBaseUrl() + "/login");
+            variables.put("dashboardUrl", emailConfig.getBaseUrl() + "/dashboard");
+            variables.put("supportEmail", emailConfig.getSupportEmail());
+            variables.put("year", LocalDateTime.now().getYear());
+
+            emailService.sendTemplateEmail(
+                user.getEmail(),
+                "Account Successfully Linked to " + provider.substring(0, 1).toUpperCase() + provider.substring(1).toLowerCase(),
+                "emails/account-linked",
+                variables
+            );
+            
+            log.info("Account linked notification sent to user: {} for provider: {}", user.getEmail(), provider);
+        } catch (Exception e) {
+            log.error("Failed to send account linked notification to user: {} for provider: {}", user.getEmail(), provider, e);
+        }
+    }
 } 
