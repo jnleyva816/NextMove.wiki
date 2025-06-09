@@ -7,8 +7,10 @@ import okhttp3.ResponseBody;
 import org.brotli.dec.BrotliInputStream;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -21,7 +23,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.InflaterInputStream;
 
 /**
- * Utility class for web scraping operations
+ * Utility class for web scraping operations with enhanced description formatting
  */
 @Component
 public class WebScrapingUtils {
@@ -30,8 +32,11 @@ public class WebScrapingUtils {
     private static final Pattern SALARY_PATTERN = Pattern.compile("\\$([\\d,]+)(?:\\s*-\\s*\\$?([\\d,]+))?(?:\\s*(k|K|thousand|per\\s+year|annually|/year|per\\s+hour|/hour|hourly))?", Pattern.CASE_INSENSITIVE);
     
     private final OkHttpClient httpClient;
+    private final DescriptionConverter descriptionConverter;
     
-    public WebScrapingUtils() {
+    @Autowired
+    public WebScrapingUtils(DescriptionConverter descriptionConverter) {
+        this.descriptionConverter = descriptionConverter;
         this.httpClient = new OkHttpClient.Builder()
                 .connectTimeout(30, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
@@ -278,13 +283,62 @@ public class WebScrapingUtils {
     }
     
     /**
-     * Extract and normalize text content
+     * Extract and normalize text content (legacy method for backward compatibility)
      */
     public String cleanText(String text) {
         if (text == null) {
             return null;
         }
         return text.replaceAll("\\s+", " ").trim();
+    }
+    
+    /**
+     * Clean and format job description using Markdown conversion.
+     * This method should be used for job descriptions to get well-formatted output.
+     * 
+     * @param htmlContent Raw HTML content from job description
+     * @return Clean, formatted Markdown text
+     */
+    public String cleanDescription(String htmlContent) {
+        if (htmlContent == null || htmlContent.trim().isEmpty()) {
+            return null;
+        }
+        
+        // Use the description converter for better formatting
+        String markdownDescription = descriptionConverter.convertToMarkdown(htmlContent);
+        
+        // If markdown conversion fails, fall back to simple text cleaning
+        if (markdownDescription == null || markdownDescription.trim().isEmpty()) {
+            return cleanText(htmlContent);
+        }
+        
+        return markdownDescription;
+    }
+    
+    /**
+     * Clean and format job description from a JSoup Element.
+     * 
+     * @param element JSoup Element containing job description
+     * @return Clean, formatted Markdown text
+     */
+    public String cleanDescriptionFromElement(Element element) {
+        if (element == null) {
+            return null;
+        }
+        
+        return descriptionConverter.convertElementToMarkdown(element);
+    }
+    
+    /**
+     * Extract structured job description with automatic section detection.
+     * This method attempts to identify and format common job description sections.
+     * 
+     * @param doc JSoup Document containing the job page
+     * @param possibleSelectors Array of CSS selectors to try for finding description content
+     * @return Structured Markdown with identified sections
+     */
+    public String extractStructuredDescription(Document doc, String... possibleSelectors) {
+        return descriptionConverter.extractStructuredDescription(doc, possibleSelectors);
     }
     
     /**

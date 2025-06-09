@@ -15,7 +15,8 @@ class WebScrapingUtilsTest {
 
     @BeforeEach
     void setUp() {
-        webScrapingUtils = new WebScrapingUtils();
+        DescriptionConverter descriptionConverter = new DescriptionConverter();
+        webScrapingUtils = new WebScrapingUtils(descriptionConverter);
     }
 
     @Test

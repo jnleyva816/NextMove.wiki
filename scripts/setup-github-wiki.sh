@@ -1,5 +1,3 @@
-#!/bin/bash
-
 # GitHub Wiki Setup Script for NextMove
 # This script helps transfer content from WIKI folder to GitHub Wiki
 

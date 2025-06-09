@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import MenuBar from '../components/MenuBar';
 import { applicationService, type JobApplication } from '../services/applicationService';
 import { interviewService, type Interview, type InterviewType, type InterviewStatus } from '../services/interviewService';
+import ReactMarkdown from 'react-markdown';
 
 function ApplicationDetail() {
   const { id } = useParams<{ id: string }>();
@@ -580,7 +581,7 @@ function ApplicationDetail() {
                     </svg>
                     <p className="text-sm font-medium text-light-text-secondary dark:text-dark-text-secondary">Description</p>
                   </div>
-                  <p className="text-light-text dark:text-dark-text leading-relaxed">{application.description}</p>
+                  <ReactMarkdown>{application.description}</ReactMarkdown>
                 </div>
               </div>
             )}

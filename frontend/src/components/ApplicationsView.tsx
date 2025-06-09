@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { JobApplication } from '../services/applicationService';
 import KanbanView from './KanbanView';
+import ReactMarkdown from 'react-markdown';
 
 interface ApplicationsViewProps {
   applications: JobApplication[];
@@ -266,7 +267,7 @@ function ApplicationsView({ applications, onApplicationsChange, isLoading, error
           {/* Description */}
           <div className="mt-4 pt-4 border-t border-light-border/50 dark:border-dark-border/50">
             <p className="text-sm text-light-text dark:text-dark-text line-clamp-2 leading-relaxed mb-4">
-              {application.description}
+              <ReactMarkdown>{application.description}</ReactMarkdown>
             </p>
             
             {/* Action buttons */}
@@ -302,9 +303,9 @@ function ApplicationsView({ applications, onApplicationsChange, isLoading, error
           onClick={() => handleApplicationClick(application.id)}
         >
           {/* Header with company logo and status */}
-          <div className="flex justify-between items-start mb-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-lg flex items-center justify-center">
+          <div className="flex justify-between items-start mb-4 gap-3">
+            <div className="flex items-center space-x-3 flex-1 min-w-0">
+              <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-lg flex items-center justify-center flex-shrink-0">
                 <span className="text-lg font-bold text-primary">
                   {application.company.charAt(0).toUpperCase()}
                 </span>
@@ -319,9 +320,11 @@ function ApplicationsView({ applications, onApplicationsChange, isLoading, error
               </div>
             </div>
             {!groupByStatus && (
-              <span className={`px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap ${getStatusColor(application.status)}`}>
-                {application.status}
-              </span>
+              <div className="flex-shrink-0">
+                <span className={`px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap ${getStatusColor(application.status)}`}>
+                  {application.status}
+                </span>
+              </div>
             )}
           </div>
           
@@ -355,7 +358,7 @@ function ApplicationsView({ applications, onApplicationsChange, isLoading, error
           {/* Description preview */}
           <div className="mb-4">
             <p className="text-sm text-light-text dark:text-dark-text line-clamp-3 leading-relaxed">
-              {application.description}
+              <ReactMarkdown>{application.description}</ReactMarkdown>
             </p>
           </div>
           

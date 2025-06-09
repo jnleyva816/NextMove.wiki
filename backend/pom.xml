@@ -125,6 +125,18 @@
 			<version>0.1.2</version>
 		</dependency>
 
+		<!-- HTML to Markdown conversion -->
+		<dependency>
+			<groupId>com.vladsch.flexmark</groupId>
+			<artifactId>flexmark-html2md-converter</artifactId>
+			<version>0.64.8</version>
+		</dependency>
+		<dependency>
+			<groupId>com.vladsch.flexmark</groupId>
+			<artifactId>flexmark-util</artifactId>
+			<version>0.64.8</version>
+		</dependency>
+
 		<!-- Optional Playwright dependencies (for JavaScript-rendered pages) -->
 		<dependency>
 			<groupId>com.microsoft.playwright</groupId>

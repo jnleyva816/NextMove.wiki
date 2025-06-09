@@ -34,9 +34,7 @@ interface DashboardCardData {
   title: string;
   value: number;
   percentage: number;
-  color: string;
-  bgGradient: string;
-  icon: string;
+  icon: React.ReactNode;
   description: string;
   details: {
     label: string;
@@ -67,16 +65,18 @@ const DashboardCards: React.FC<DashboardCardsProps> = ({ applications, interview
   // Calculate active applications
   const activeApps = appliedCount + interviewingCount;
 
-  // Create dashboard cards
+  // Create dashboard cards with modern minimalist design
   const dashboardCards: DashboardCardData[] = [
     {
       id: 'total',
       title: 'Total Applications',
       value: total,
       percentage: 100,
-      color: '#667eea',
-      bgGradient: 'from-indigo-100 to-purple-200 dark:from-indigo-600 dark:to-purple-600',
-      icon: '📝',
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      ),
       description: 'All job applications submitted',
       details: [
         { label: 'Total Submitted', value: total },
@@ -89,9 +89,11 @@ const DashboardCards: React.FC<DashboardCardsProps> = ({ applications, interview
       title: 'Applied',
       value: appliedCount,
       percentage: total > 0 ? Math.round((appliedCount / total) * 100) : 0,
-      color: '#fcd34d',
-      bgGradient: 'from-yellow-100 to-orange-200 dark:from-yellow-600 dark:to-orange-600',
-      icon: '⏳',
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
       description: 'Waiting for initial response',
       details: [
         { label: 'Applications', value: appliedCount },
@@ -104,9 +106,11 @@ const DashboardCards: React.FC<DashboardCardsProps> = ({ applications, interview
       title: 'Interviewing',
       value: interviewingCount,
       percentage: total > 0 ? Math.round((interviewingCount / total) * 100) : 0,
-      color: '#fb923c',
-      bgGradient: 'from-orange-100 to-red-200 dark:from-orange-600 dark:to-red-600',
-      icon: '🎤',
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+      ),
       description: 'Active interview processes',
       details: [
         { label: 'In Process', value: interviewingCount },
@@ -119,9 +123,11 @@ const DashboardCards: React.FC<DashboardCardsProps> = ({ applications, interview
       title: 'Offered',
       value: offeredCount,
       percentage: total > 0 ? Math.round((offeredCount / total) * 100) : 0,
-      color: '#43e97b',
-      bgGradient: 'from-green-100 to-emerald-200 dark:from-green-600 dark:to-emerald-600',
-      icon: '🎉',
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
       description: 'Job offers received',
       details: [
         { label: 'Total Offers', value: offeredCount },
@@ -134,9 +140,11 @@ const DashboardCards: React.FC<DashboardCardsProps> = ({ applications, interview
       title: 'Not Selected',
       value: rejectedCount,
       percentage: total > 0 ? Math.round((rejectedCount / total) * 100) : 0,
-      color: '#ef4444',
-      bgGradient: 'from-red-100 to-pink-200 dark:from-red-600 dark:to-pink-600',
-      icon: '❌',
+      icon: (
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      ),
       description: 'Applications not moving forward',
       details: [
         { label: 'Total Rejected', value: rejectedCount },
@@ -151,16 +159,53 @@ const DashboardCards: React.FC<DashboardCardsProps> = ({ applications, interview
 
   return (
     <div className="w-full mb-8">
-      {/* Embedded styles for animations */}
+      {/* Modern CSS for blue-grey glass morphism effect */}
       <style>{`
-        @keyframes glow {
-          0% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.3); }
-          50% { box-shadow: 0 0 15px rgba(59, 130, 246, 0.5), 0 0 25px rgba(59, 130, 246, 0.3); }
-          100% { box-shadow: 0 0 5px rgba(59, 130, 246, 0.3); }
+        .glass-card {
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          background: rgba(148, 163, 184, 0.12);
+          border: 1px solid rgba(148, 163, 184, 0.25);
+          box-shadow: 0 12px 40px rgba(100, 116, 139, 0.18);
+        }
+        
+        .glass-card:hover {
+          background: rgba(148, 163, 184, 0.18);
+          border: 1px solid rgba(148, 163, 184, 0.35);
+          box-shadow: 0 16px 48px rgba(100, 116, 139, 0.25);
+        }
+        
+        .dark .glass-card {
+          background: rgba(71, 85, 105, 0.15);
+          border: 1px solid rgba(148, 163, 184, 0.3);
+          box-shadow: 0 12px 40px rgba(51, 65, 85, 0.25);
+        }
+        
+        .dark .glass-card:hover {
+          background: rgba(71, 85, 105, 0.22);
+          border: 1px solid rgba(148, 163, 184, 0.4);
+          box-shadow: 0 16px 48px rgba(51, 65, 85, 0.35);
+        }
+        
+        @keyframes pulse-glow {
+          0%, 100% { 
+            box-shadow: 0 12px 40px rgba(100, 116, 139, 0.18), 0 0 0 0 rgba(99, 102, 241, 0.1);
+          }
+          50% { 
+            box-shadow: 0 16px 48px rgba(100, 116, 139, 0.25), 0 0 20px 4px rgba(99, 102, 241, 0.2);
+          }
         }
         
         .glow-animation {
-          animation: glow 2s ease-in-out infinite alternate;
+          animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        .blue-grey-indicator {
+          background: rgba(100, 116, 139, 0.4);
+        }
+        
+        .dark .blue-grey-indicator {
+          background: rgba(148, 163, 184, 0.4);
         }
       `}</style>
 
@@ -176,7 +221,11 @@ const DashboardCards: React.FC<DashboardCardsProps> = ({ applications, interview
       {/* Show empty state if no cards are visible */}
       {visibleCards.length === 0 ? (
         <div className="text-center py-12">
-          <div className="text-6xl mb-4">📝</div>
+          <div className="w-16 h-16 mx-auto mb-4 text-light-text-secondary dark:text-dark-text-secondary">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
           <h3 className="text-xl font-semibold text-light-text dark:text-dark-text mb-2">
             No Applications Yet
           </h3>
@@ -191,7 +240,7 @@ const DashboardCards: React.FC<DashboardCardsProps> = ({ applications, interview
           </button>
         </div>
       ) : (
-        /* Interactive Cards */
+        /* Modern Glass Morphism Cards */
         <div className={`
           ${visibleCards.length <= 3 
             ? 'flex flex-wrap justify-center gap-6' 
@@ -205,13 +254,11 @@ const DashboardCards: React.FC<DashboardCardsProps> = ({ applications, interview
               onMouseEnter={() => setHoveredCard(card.id)}
               onMouseLeave={() => setHoveredCard(null)}
             >
-              {/* Main Card */}
+              {/* Main Glass Card */}
               <div
                 className={`
-                  relative p-6 rounded-2xl shadow-md cursor-pointer transition-all duration-300 ease-out
-                  transform group-hover:scale-105 group-hover:shadow-lg
-                  bg-gradient-to-br ${card.bgGradient}
-                  border-2 border-gray-800 dark:border-gray-200
+                  relative p-6 rounded-2xl cursor-pointer transition-all duration-300 ease-out
+                  transform group-hover:scale-105 glass-card
                   ${hoveredCard === card.id ? 'z-50 glow-animation' : 'z-10'}
                   ${visibleCards.length <= 3 ? 'w-64' : ''}
                 `}
@@ -220,40 +267,39 @@ const DashboardCards: React.FC<DashboardCardsProps> = ({ applications, interview
                 }}
               >
                 {/* Card Content */}
-                <div className="text-center text-gray-800 dark:text-gray-200">
-                  <div className="text-3xl mb-3 transition-transform duration-300 group-hover:scale-110">
+                <div className="text-center text-light-text dark:text-dark-text">
+                  <div className="mb-3 transition-transform duration-300 group-hover:scale-110 text-light-text dark:text-dark-text opacity-70">
                     {card.icon}
                   </div>
-                  <h3 className="font-semibold text-sm mb-2">{card.title}</h3>
+                  <h3 className="font-semibold text-sm mb-2 opacity-90">{card.title}</h3>
                   <div className="text-2xl font-bold mb-2 transition-all duration-300 group-hover:text-3xl">
                     {card.value}
                   </div>
-                  <div className="text-xs opacity-75">{card.percentage}% of total</div>
+                  <div className="text-xs opacity-60">{card.percentage}% of total</div>
                 </div>
 
-                {/* Hover Glow Effect */}
-                <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br from-white/10 to-transparent pointer-events-none"></div>
+                {/* Subtle blue-grey hover glow effect */}
+                <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br from-slate-400/10 to-transparent pointer-events-none"></div>
                 
-                {/* Sparkle Effects */}
+                {/* Blue-grey minimalist corner indicators */}
                 {hoveredCard === card.id && (
                   <>
-                    <div className="absolute top-2 right-2 w-1.5 h-1.5 bg-gray-600 dark:bg-gray-300 rounded-full opacity-60 animate-ping"></div>
-                    <div className="absolute bottom-2 left-2 w-1 h-1 bg-gray-600 dark:bg-gray-300 rounded-full opacity-40 animate-ping" style={{ animationDelay: '0.5s' }}></div>
-                    <div className="absolute top-1/2 left-2 w-1 h-1 bg-gray-600 dark:bg-gray-300 rounded-full opacity-50 animate-ping" style={{ animationDelay: '1s' }}></div>
+                    <div className="absolute top-3 right-3 w-1 h-1 blue-grey-indicator rounded-full animate-pulse"></div>
+                    <div className="absolute bottom-3 left-3 w-1 h-1 blue-grey-indicator rounded-full animate-pulse opacity-70" style={{ animationDelay: '0.5s' }}></div>
                   </>
                 )}
               </div>
 
-              {/* Hover Popout */}
+              {/* Hover Popout with Glass Effect */}
               {hoveredCard === card.id && (
                 <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-4 z-50 animate-in fade-in-0 zoom-in-95 duration-200">
-                  <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 p-5 min-w-[280px] max-w-sm">
+                  <div className="glass-card rounded-xl p-5 min-w-[280px] max-w-sm">
                     {/* Arrow pointing up */}
-                    <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-white dark:bg-gray-800 border-l border-t border-gray-200 dark:border-gray-700 rotate-45"></div>
+                    <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-4 h-4 glass-card rotate-45 border-t border-l"></div>
                     
                     <div className="relative">
                       <h4 className="font-semibold text-light-text dark:text-dark-text mb-2 flex items-center">
-                        <span className="text-2xl mr-3">{card.icon}</span>
+                        <span className="mr-3 text-light-text dark:text-dark-text opacity-70">{card.icon}</span>
                         <span className="text-lg">{card.title}</span>
                       </h4>
                       <p className="text-sm text-light-text-secondary dark:text-dark-text-secondary mb-4">
@@ -274,21 +320,20 @@ const DashboardCards: React.FC<DashboardCardsProps> = ({ applications, interview
                         ))}
                       </div>
 
-                      {/* Progress Bar */}
+                      {/* Progress Bar with subtle styling */}
                       <div className="mt-5">
                         <div className="flex justify-between text-xs text-light-text-secondary dark:text-dark-text-secondary mb-2">
                           <span>Progress</span>
                           <span>{card.percentage}%</span>
                         </div>
-                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 overflow-hidden">
+                        <div className="w-full bg-light-text/10 dark:bg-dark-text/10 rounded-full h-2.5 overflow-hidden">
                           <div
-                            className="h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden"
+                            className="h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden bg-light-text/40 dark:bg-dark-text/40"
                             style={{
-                              width: `${card.percentage}%`,
-                              backgroundColor: card.color
+                              width: `${card.percentage}%`
                             }}
                           >
-                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-30 animate-pulse"></div>
+                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
                           </div>
                         </div>
                       </div>

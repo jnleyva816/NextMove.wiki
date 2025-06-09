@@ -94,7 +94,7 @@ public class MicrosoftJobParser implements JobParser {
                     .company("Microsoft")
                     .jobTitle(truncateField(jobTitle, 255, "jobTitle"))
                     .location(truncateField(location, 255, "location"))
-                    .description(truncateField(description, 10000, "description"))
+                    .description(webScrapingUtils.cleanDescription(description))
                     .experienceLevel(experienceLevel);
             
             if (compensationInfo != null && compensationInfo.getAmount() != null) {
@@ -545,72 +545,28 @@ public class MicrosoftJobParser implements JobParser {
     }
     
     private String extractDescription(Document doc) {
-        StringBuilder description = new StringBuilder();
-        
-        // Look for Microsoft-specific job description structure
-        
-        // Try to find Overview section
-        Element overviewSection = doc.selectFirst("h3:contains(Overview)");
-        if (overviewSection != null) {
-            Element overviewContent = overviewSection.nextElementSibling();
-            if (overviewContent != null) {
-                description.append("Overview:\n").append(overviewContent.text()).append("\n\n");
-            }
+        // Look for Microsoft-specific job description structure and return HTML
+        // Try main content areas
+        Element descElement = doc.selectFirst(".ms-DocumentCard");
+        if (descElement == null) {
+            descElement = doc.selectFirst("main[id='main-content']");
+        }
+        if (descElement == null) {
+            descElement = doc.selectFirst("[data-testid='job-description']");
+        }
+        if (descElement == null) {
+            descElement = doc.selectFirst(".job-description");
+        }
+        if (descElement == null) {
+            descElement = doc.selectFirst("main");
         }
         
-        // Try to find Qualifications section
-        Element qualificationsSection = doc.selectFirst("h3:contains(Qualifications)");
-        if (qualificationsSection != null) {
-            Element qualificationsContent = qualificationsSection.nextElementSibling();
-            if (qualificationsContent != null) {
-                description.append("Qualifications:\n").append(qualificationsContent.text()).append("\n\n");
-            }
+        if (descElement != null) {
+            // Return HTML content for better Markdown conversion
+            return descElement.html();
         }
         
-        // Try to find Responsibilities section
-        Element responsibilitiesSection = doc.selectFirst("h3:contains(Responsibilities)");
-        if (responsibilitiesSection != null) {
-            Element responsibilitiesContent = responsibilitiesSection.nextElementSibling();
-            if (responsibilitiesContent != null) {
-                description.append("Responsibilities:\n").append(responsibilitiesContent.text()).append("\n\n");
-            }
-        }
-        
-        // If structured content wasn't found, try generic selectors
-        if (description.length() == 0) {
-            // Try main content areas
-            Element descElement = doc.selectFirst(".ms-DocumentCard");
-            if (descElement == null) {
-                descElement = doc.selectFirst("main[id='main-content']");
-            }
-            if (descElement == null) {
-                descElement = doc.selectFirst("[data-testid='job-description']");
-            }
-            if (descElement == null) {
-                descElement = doc.selectFirst(".job-description");
-            }
-            if (descElement == null) {
-                descElement = doc.selectFirst("main");
-            }
-            
-            if (descElement != null) {
-                // Extract text content while preserving some structure
-                Elements sections = descElement.select("h3, p, ul, ol, div[class*='description']");
-                for (Element section : sections) {
-                    String text = section.text().trim();
-                    if (!text.isEmpty() && text.length() > 10) { // Filter out short/empty elements
-                        description.append(text).append("\n\n");
-                    }
-                }
-                
-                // If sections approach didn't work, get all text
-                if (description.length() == 0) {
-                    description.append(descElement.text());
-                }
-            }
-        }
-        
-        return description.length() > 0 ? description.toString().trim() : null;
+        return null;
     }
     
     private WebScrapingUtils.CompensationInfo extractCompensation(Document doc) {

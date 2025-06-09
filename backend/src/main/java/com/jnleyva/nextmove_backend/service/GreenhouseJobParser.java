@@ -59,7 +59,7 @@ public class GreenhouseJobParser implements JobParser {
             
             // Extract description
             String description = extractDescription(doc);
-            result.setDescription(webScrapingUtils.cleanText(description)); // TEXT field, no limit
+            result.setDescription(webScrapingUtils.cleanDescription(description)); // Enhanced HTML to Markdown conversion
             
             // Extract compensation
             WebScrapingUtils.CompensationInfo compensation = extractCompensation(doc);
@@ -232,13 +232,13 @@ public class GreenhouseJobParser implements JobParser {
         }
         
         if (descElement != null) {
-            // Clean up the description text
-            String description = descElement.text();
-            if (description != null && !description.trim().isEmpty()) {
-                // Remove any application form related text that might be included
-                description = description.replaceAll("(?i)apply for this job.*", "").trim();
-                description = description.replaceAll("(?i)submit application.*", "").trim();
-                return description;
+            // Return HTML content for better Markdown conversion
+            String html = descElement.html();
+            if (html != null && !html.trim().isEmpty()) {
+                // Remove any application form related content at HTML level
+                html = html.replaceAll("(?i)<[^>]*>\\s*apply for this job.*?</[^>]*>", "");
+                html = html.replaceAll("(?i)<[^>]*>\\s*submit application.*?</[^>]*>", "");
+                return html;
             }
         }
         

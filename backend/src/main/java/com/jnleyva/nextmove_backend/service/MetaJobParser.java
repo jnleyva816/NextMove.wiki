@@ -58,7 +58,7 @@ public class MetaJobParser implements JobParser {
             
             // Extract description
             String description = extractDescription(doc);
-            result.setDescription(webScrapingUtils.cleanText(description)); // TEXT field, no limit
+            result.setDescription(webScrapingUtils.cleanDescription(description)); // Enhanced HTML to Markdown conversion
             
             // Extract compensation
             WebScrapingUtils.CompensationInfo compensation = extractCompensation(doc);
@@ -146,86 +146,54 @@ public class MetaJobParser implements JobParser {
     }
     
     private String extractDescription(Document doc) {
-        StringBuilder description = new StringBuilder();
-        
-        // Try to extract structured content from Meta career pages
-        
-        // Look for the main job description area
+        // Try to extract the main job description area and return HTML for better formatting
         Element contentContainer = doc.selectFirst("._8muv._ar_h");
         if (contentContainer != null) {
-            // Get the main description paragraph
-            Element mainDesc = contentContainer.selectFirst("._1n-_._6hy-._94t2");
-            if (mainDesc != null) {
-                description.append(mainDesc.text()).append("\n\n");
-            }
+            // Ensure proper spacing between sections by adding line breaks between major elements
+            Elements children = contentContainer.children();
+            StringBuilder enhancedHtml = new StringBuilder();
             
-            // Get responsibilities section
-            Element responsibilitiesSection = contentContainer.selectFirst("._1n-z._6hy-._8lfs");
-            if (responsibilitiesSection != null && responsibilitiesSection.text().contains("Responsibilities")) {
-                description.append("Responsibilities:\n");
-                Element responsibilitiesList = responsibilitiesSection.nextElementSibling();
-                if (responsibilitiesList != null) {
-                    Elements listItems = responsibilitiesList.select("._1n-_._6hy-._8lf-");
-                    for (Element item : listItems) {
-                        description.append("• ").append(item.text()).append("\n");
-                    }
-                    description.append("\n");
+            for (Element child : children) {
+                enhancedHtml.append(child.outerHtml());
+                // Add spacing between major sections
+                if (child.tagName().toLowerCase().matches("div|p|ul|ol|h1|h2|h3|h4|h5|h6")) {
+                    enhancedHtml.append("\n\n");
                 }
             }
             
-            // Get minimum qualifications
-            Elements qualificationsSections = contentContainer.select("._1n-z._6hy-._8lfs");
-            for (Element section : qualificationsSections) {
-                if (section.text().contains("Minimum Qualifications")) {
-                    description.append("Minimum Qualifications:\n");
-                    Element qualificationsList = section.nextElementSibling();
-                    if (qualificationsList != null) {
-                        Elements listItems = qualificationsList.select("._1n-_._6hy-._8lf-");
-                        for (Element item : listItems) {
-                            description.append("• ").append(item.text()).append("\n");
-                        }
-                        description.append("\n");
-                    }
-                    break;
-                }
-            }
-            
-            // Get preferred qualifications
-            for (Element section : qualificationsSections) {
-                if (section.text().contains("Preferred Qualifications")) {
-                    description.append("Preferred Qualifications:\n");
-                    Element qualificationsList = section.nextElementSibling();
-                    if (qualificationsList != null) {
-                        Elements listItems = qualificationsList.select("._1n-_._6hy-._8lf-");
-                        for (Element item : listItems) {
-                            description.append("• ").append(item.text()).append("\n");
-                        }
-                        description.append("\n");
-                    }
-                    break;
-                }
-            }
+            return enhancedHtml.toString();
         }
         
         // Fallback to generic selectors if structured extraction failed
-        if (description.length() == 0) {
-            Element descElement = doc.selectFirst("[data-testid='job-description']");
-            if (descElement == null) {
-                descElement = doc.selectFirst(".job-description");
-            }
-            if (descElement == null) {
-                descElement = doc.selectFirst("div[role='main']");
-            }
-            if (descElement == null) {
-                descElement = doc.selectFirst("main");
-            }
-            
-            if (descElement != null) {
-                return descElement.text();
+        Element descElement = doc.selectFirst("[data-testid='job-description']");
+        if (descElement == null) {
+            descElement = doc.selectFirst(".job-description");
+        }
+        if (descElement == null) {
+            descElement = doc.selectFirst("div[role='main']");
+        }
+        if (descElement == null) {
+            descElement = doc.selectFirst("main");
+        }
+        
+        if (descElement != null) {
+            // Apply the same spacing enhancement for fallback content
+            Elements children = descElement.children();
+            if (!children.isEmpty()) {
+                StringBuilder enhancedHtml = new StringBuilder();
+                for (Element child : children) {
+                    enhancedHtml.append(child.outerHtml());
+                    if (child.tagName().toLowerCase().matches("div|p|ul|ol|h1|h2|h3|h4|h5|h6")) {
+                        enhancedHtml.append("\n\n");
+                    }
+                }
+                return enhancedHtml.toString();
+            } else {
+                return descElement.html();
             }
         }
         
-        return description.length() > 0 ? description.toString().trim() : null;
+        return null;
     }
     
     private WebScrapingUtils.CompensationInfo extractCompensation(Document doc) {
