@@ -363,12 +363,6 @@
 			<resource>
 				<directory>src/main/resources</directory>
 			</resource>
-			<resource>
-				<directory>${project.basedir}</directory>
-				<includes>
-					<include>.env</include>
-				</includes>
-			</resource>
 		</resources>
 	</build>
 
