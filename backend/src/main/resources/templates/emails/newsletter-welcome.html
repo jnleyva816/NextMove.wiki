@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to NextMove Newsletter</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .content h2 {
+            color: #333;
+            margin-top: 0;
+            font-size: 24px;
+        }
+        .content p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        .newsletter-preview {
+            background: #f8f9fa;
+            border-left: 4px solid #10B981;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 0 6px 6px 0;
+        }
+        .newsletter-preview h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .newsletter-preview ul {
+            color: #666;
+            padding-left: 20px;
+        }
+        .newsletter-preview li {
+            margin-bottom: 8px;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #e9ecef;
+        }
+        .unsubscribe {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            font-size: 12px;
+            color: #999;
+        }
+        .unsubscribe a {
+            color: #666;
+            text-decoration: none;
+        }
+        @media (max-width: 600px) {
+            .container {
+                margin: 0 10px;
+            }
+            .header, .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 Newsletter Subscription Confirmed!</h1>
+            <p style="margin: 10px 0 0 0; opacity: 0.9;">Welcome to NextMove Updates</p>
+        </div>
+        
+        <div class="content">
+            <h2>Hi <span th:text="${displayName}">there</span>! 👋</h2>
+            
+            <p>Thank you for subscribing to the NextMove newsletter! We're excited to keep you updated on the latest features, job search tips, and career insights.</p>
+            
+            <p>You'll now receive our carefully curated emails designed to help you succeed in your job search journey.</p>
+            
+            <div class="newsletter-preview">
+                <h3>🌟 What to Expect in Our Newsletter:</h3>
+                <ul>
+                    <li><strong>Feature Updates:</strong> Be the first to know about new NextMove features and improvements</li>
+                    <li><strong>Job Search Tips:</strong> Expert advice on resumes, interviews, and career development</li>
+                    <li><strong>Industry Insights:</strong> Market trends and job market analysis to keep you informed</li>
+                    <li><strong>Success Stories:</strong> Inspiring stories from fellow job seekers who landed their dream jobs</li>
+                    <li><strong>Exclusive Content:</strong> Templates, guides, and resources available only to subscribers</li>
+                </ul>
+            </div>
+            
+            <p>We respect your inbox and promise to send only valuable, relevant content. No spam, ever!</p>
+            
+            <p style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e9ecef; font-size: 14px; color: #666;">
+                <strong>Questions or feedback?</strong><br>
+                We'd love to hear from you! Reply to this email or contact us at 
+                <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}" style="color: #10B981;">support@nextmove.com</a>
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p><strong>NextMove</strong> - Track Your Next Career Move</p>
+            
+            <p style="margin-top: 20px; font-size: 12px; color: #999;">
+                © <span th:text="${year}">2025</span> NextMove. All rights reserved.
+            </p>
+            
+            <div class="unsubscribe">
+                <p>
+                    You can <a th:href="${unsubscribeUrl}">unsubscribe from this list</a> at any time.<br>
+                    This email was sent to your address because you subscribed to our newsletter.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

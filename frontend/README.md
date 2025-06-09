@@ -1,4 +1,4 @@
-# Job Application Tracker - Frontend
+# NextMove - Frontend
 
 A modern, responsive React frontend application built with TypeScript, Vite, and Tailwind CSS. Provides an intuitive user interface for managing job applications with comprehensive testing and development tools.
 
@@ -33,10 +33,10 @@ src/
 
 ```bash
 # Build and run with Docker
-docker build -t jleyva816/jobtracker-frontend:latest .
+docker build -t jleyva816/nextmove-frontend:latest .
 docker run -p 3000:80 \
   -e VITE_API_URL=http://localhost:8080 \
-  jleyva816/jobtracker-frontend:latest
+  jleyva816/nextmove-frontend:latest
 ```
 
 ### Local Development
@@ -49,8 +49,8 @@ docker run -p 3000:80 \
 **Setup:**
 ```bash
 # Clone and navigate to frontend
-git clone https://github.com/jnleyva816/Job-Application-Tracker.git
-cd Job-Application-Tracker/frontend
+git clone https://github.com/jnleyva816/NextMove.git
+cd NextMove/frontend
 
 # Install dependencies
 npm install
@@ -75,7 +75,7 @@ VITE_API_URL=http://localhost:8080
 VITE_API_TIMEOUT=30000
 
 # Application Configuration
-VITE_APP_NAME=Job Application Tracker
+VITE_APP_NAME=NextMove
 VITE_APP_VERSION=1.0.0
 VITE_APP_DESCRIPTION=Track your job applications efficiently
 
@@ -539,12 +539,12 @@ server {
 
 ```bash
 # Build image
-docker build -t jleyva816/jobtracker-frontend:latest .
+docker build -t jleyva816/nextmove-frontend:latest .
 
 # Run container
 docker run -p 3000:80 \
   -e VITE_API_URL=http://localhost:8080 \
-  jleyva816/jobtracker-frontend:latest
+  jleyva816/nextmove-frontend:latest
 
 # Run with docker-compose
 docker-compose up -d frontend
@@ -606,15 +606,15 @@ dist
 **Docker Deployment:**
 ```bash
 # Build and push
-docker build -t jleyva816/jobtracker-frontend:v1.0.0 .
-docker push jleyva816/jobtracker-frontend:v1.0.0
+docker build -t jleyva816/nextmove-frontend:v1.0.0 .
+docker push jleyva816/nextmove-frontend:v1.0.0
 
 # Deploy
 docker run -d \
-  --name jobtracker-frontend \
+  --name nextmove-frontend \
   -p 3000:80 \
   -e VITE_API_URL=https://api.yourdomain.com \
-  jleyva816/jobtracker-frontend:v1.0.0
+  jleyva816/nextmove-frontend:v1.0.0
 ```
 
 ## 🐛 Troubleshooting
@@ -723,4 +723,4 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 
 **Built with ❤️ using React, TypeScript, and modern web technologies**
 
-*For issues and feature requests, please visit our [GitHub Issues](https://github.com/jnleyva816/Job-Application-Tracker/issues)*
+*For issues and feature requests, please visit our [GitHub Issues](https://github.com/jnleyva816/NextMove/issues)*

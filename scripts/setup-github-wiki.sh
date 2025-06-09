@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# GitHub Wiki Setup Script for Job Application Tracker
+# GitHub Wiki Setup Script for NextMove
 # This script helps transfer content from WIKI folder to GitHub Wiki
 
-echo "🚀 Setting up GitHub Wiki for Job Application Tracker"
+echo "🚀 Setting up GitHub Wiki for NextMove"
 echo "======================================================"
 
 # Repository details
 REPO_USER="jnleyva816" 
-REPO_NAME="Job-Application-Tracker"
+REPO_NAME="NextMove"
 WIKI_URL="https://github.com/${REPO_USER}/${REPO_NAME}.wiki.git"
 
 echo ""
@@ -82,7 +82,7 @@ echo ""
 # Create a sidebar for navigation
 echo "📋 Creating _Sidebar.md for wiki navigation..."
 cat > "$WIKI_OUTPUT_DIR/_Sidebar.md" << 'EOF'
-# Job Application Tracker Wiki
+# NextMove Wiki
 
 ## Getting Started
 * [Home](Home)
@@ -105,12 +105,12 @@ cat > "$WIKI_OUTPUT_DIR/_Sidebar.md" << 'EOF'
 * [Security Guide](Security-Guide)
 
 ## Team & Process
-* [Contributing Guidelines](https://github.com/jnleyva816/Job-Application-Tracker/tree/main/CONTRIBUTING)
+* [Contributing Guidelines](https://github.com/jnleyva816/NextMove/tree/main/CONTRIBUTING)
 * [Code Review Process](Code-Review-Process)
 * [Release Process](Release-Process)
 
 ---
-*📚 Complete documentation for the Job Application Tracker project*
+*📚 Complete documentation for the NextMove project*
 EOF
 
 echo "   ✅ Created _Sidebar.md for navigation"
@@ -120,9 +120,9 @@ echo "📋 Creating _Footer.md for wiki footer..."
 cat > "$WIKI_OUTPUT_DIR/_Footer.md" << 'EOF'
 ---
 
-**[Job Application Tracker](https://github.com/jnleyva816/Job-Application-Tracker)** | **[Issues](https://github.com/jnleyva816/Job-Application-Tracker/issues)** | **[Discussions](https://github.com/jnleyva816/Job-Application-Tracker/discussions)** | **[Contributing](https://github.com/jnleyva816/Job-Application-Tracker/tree/main/CONTRIBUTING)**
+**[NextMove](https://github.com/jnleyva816/NextMove)** | **[Issues](https://github.com/jnleyva816/NextMove/issues)** | **[Discussions](https://github.com/jnleyva816/NextMove/discussions)** | **[Contributing](https://github.com/jnleyva816/NextMove/tree/main/CONTRIBUTING)**
 
-*This documentation is maintained by the Job Application Tracker development team and community contributors.*
+*This documentation is maintained by the NextMove development team and community contributors.*
 
 *Last updated: June 2025*
 EOF

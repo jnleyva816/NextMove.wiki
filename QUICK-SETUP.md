@@ -1,6 +1,6 @@
 # 🚀 CI/CD Quick Setup Guide
 
-Your Job Application Tracker already has a comprehensive CI/CD pipeline configured! Here's what you need to get it running:
+Your NextMove already has a comprehensive CI/CD pipeline configured! Here's what you need to get it running:
 
 ## ✅ What's Already Done
 
@@ -22,9 +22,9 @@ Your Job Application Tracker already has a comprehensive CI/CD pipeline configur
    - `DOCKERHUB_TOKEN`: your access token
 
 ### **Step 2: GitHub Repository Setup**
-1. Go to: https://github.com/jnleyva816/Job-Application-Tracker/settings/secrets/actions
+1. Go to: https://github.com/jnleyva816/NextMove/settings/secrets/actions
 2. Add the Docker Hub credentials above
-3. Go to: https://github.com/jnleyva816/Job-Application-Tracker/settings/environments
+3. Go to: https://github.com/jnleyva816/NextMove/settings/environments
 4. Create environments: `staging` and `production`
 
 ## 🔧 Optional Enhancements
@@ -79,7 +79,7 @@ AZURE_SUBSCRIPTION_ID=your-subscription-id
    git push origin develop
    ```
 
-3. **Monitor at**: https://github.com/jnleyva816/Job-Application-Tracker/actions
+3. **Monitor at**: https://github.com/jnleyva816/NextMove/actions
 
 ## 🏃‍♂️ Local Development
 

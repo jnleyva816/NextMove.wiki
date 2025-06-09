@@ -91,7 +91,7 @@ function MenuBar() {
           {/* Logo and Desktop Menu */}
           <div className="flex">
             <div className="flex-shrink-0 flex items-center">
-              <span className="text-xl font-bold text-primary">JAT</span>
+              <span className="text-xl font-bold text-primary">NextMove</span>
             </div>
             <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
               {menuItems.filter(item => !item.onClick).map((item) => (

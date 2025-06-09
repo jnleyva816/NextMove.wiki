@@ -1,4 +1,4 @@
-# Job Application Tracker - Backend
+# NextMove - Backend
 
 A robust Spring Boot 3.5.0 backend service providing a RESTful API for managing job applications, user accounts, and related data. Built with modern Java practices, comprehensive security, and production-ready features.
 
@@ -12,7 +12,7 @@ A robust Spring Boot 3.5.0 backend service providing a RESTful API for managing 
 The backend follows a layered architecture pattern with clear separation of concerns:
 
 ```
-src/main/java/com/jnleyva/jobtracker_backend/
+src/main/java/com/jnleyva/nextmove_backend/
 ├── config/         # Configuration classes (Security, JPA, etc.)
 ├── controller/     # REST endpoints and request handling
 ├── model/          # JPA entities and data models
@@ -30,12 +30,12 @@ src/main/java/com/jnleyva/jobtracker_backend/
 
 ```bash
 # Build and run with Docker
-docker build -t jleyva816/jobtracker-backend:latest .
+docker build -t jleyva816/nextmove-backend:latest .
 docker run -p 8080:8080 \
   -e DB_HOST=your-db-host \
   -e DB_USER=your-db-user \
   -e DB_PASSWORD=your-db-password \
-  jleyva816/jobtracker-backend:latest
+  jleyva816/nextmove-backend:latest
 ```
 
 ### Local Development
@@ -48,8 +48,8 @@ docker run -p 8080:8080 \
 **Setup:**
 ```bash
 # Clone and navigate to backend
-git clone https://github.com/jnleyva816/Job-Application-Tracker.git
-cd Job-Application-Tracker/backend
+git clone https://github.com/jnleyva816/NextMove.git
+cd NextMove/backend
 
 # Create environment file
 cp .env.example .env
@@ -70,7 +70,7 @@ Create a `.env` file in the backend directory:
 # Database Configuration
 DB_HOST=localhost
 DB_PORT=5432
-DB_NAME=jobtracker
+DB_NAME=nextmove
 DB_USER=postgres
 DB_PASSWORD=password
 
@@ -84,15 +84,15 @@ SERVER_PORT=8080
 
 # Logging
 LOGGING_LEVEL_ROOT=INFO
-LOGGING_LEVEL_COM_JNLEYVA_JOBTRACKER=DEBUG
+LOGGING_LEVEL_COM_JNLEYVA_NEXTMOVE=DEBUG
 ```
 
 ### Database Setup
 
 **Option 1: Docker PostgreSQL**
 ```bash
-docker run --name jobtracker-postgres \
-  -e POSTGRES_DB=jobtracker \
+docker run --name nextmove-postgres \
+  -e POSTGRES_DB=nextmove \
   -e POSTGRES_USER=postgres \
   -e POSTGRES_PASSWORD=password \
   -p 5432:5432 \
@@ -101,9 +101,9 @@ docker run --name jobtracker-postgres \
 
 **Option 2: Local PostgreSQL**
 ```sql
-CREATE DATABASE jobtracker;
-CREATE USER jobtracker_user WITH PASSWORD 'your_password';
-GRANT ALL PRIVILEGES ON DATABASE jobtracker TO jobtracker_user;
+CREATE DATABASE nextmove;
+CREATE USER nextmove_user WITH PASSWORD 'your_password';
+GRANT ALL PRIVILEGES ON DATABASE nextmove TO nextmove_user;
 ```
 
 ## 🔐 Authentication & Security
@@ -257,7 +257,7 @@ CREATE TABLE job_applications (
 ### Test Structure
 
 ```
-src/test/java/com/jnleyva/jobtracker_backend/
+src/test/java/com/jnleyva/nextmove_backend/
 ├── controller/     # REST endpoint tests
 ├── service/        # Business logic tests  
 ├── repository/     # Data access tests
@@ -345,7 +345,7 @@ spring:
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 
 # Production
-java -jar -Dspring.profiles.active=prod target/jobtracker-backend.jar
+java -jar -Dspring.profiles.active=prod target/nextmove-backend.jar
 ```
 
 ### Hot Reload
@@ -387,14 +387,14 @@ ENTRYPOINT ["java", "-jar", "/app.jar"]
 
 ```bash
 # Build image
-docker build -t jleyva816/jobtracker-backend:latest .
+docker build -t jleyva816/nextmove-backend:latest .
 
 # Run container
 docker run -p 8080:8080 \
   -e DB_HOST=host.docker.internal \
   -e DB_USER=postgres \
   -e DB_PASSWORD=password \
-  jleyva816/jobtracker-backend:latest
+  jleyva816/nextmove-backend:latest
 
 # Run with compose
 docker-compose up -d
@@ -419,21 +419,21 @@ docker-compose up -d
 
 ```bash
 # Build production image
-docker build -t jleyva816/jobtracker-backend:v1.0.0 .
+docker build -t jleyva816/nextmove-backend:v1.0.0 .
 
 # Push to registry
-docker push jleyva816/jobtracker-backend:v1.0.0
+docker push jleyva816/nextmove-backend:v1.0.0
 
 # Deploy with environment variables
 docker run -d \
-  --name jobtracker-backend \
+  --name nextmove-backend \
   -p 8080:8080 \
   -e SPRING_PROFILES_ACTIVE=prod \
   -e DB_HOST=prod-db-host \
   -e DB_USER=prod-user \
   -e DB_PASSWORD=prod-password \
   -e JWT_SECRET=prod-jwt-secret \
-  jleyva816/jobtracker-backend:v1.0.0
+  jleyva816/nextmove-backend:v1.0.0
 ```
 
 ### Health Monitoring
@@ -456,10 +456,10 @@ curl http://localhost:8080/actuator/info
 **Database Connection:**
 ```bash
 # Check database connectivity
-docker exec -it jobtracker-backend ping postgres
+docker exec -it nextmove-backend ping postgres
 
 # View logs
-docker logs jobtracker-backend
+docker logs nextmove-backend
 ```
 
 **JWT Token Issues:**
@@ -474,7 +474,7 @@ echo "your-jwt-secret" | wc -c
 **Memory Issues:**
 ```bash
 # Increase JVM memory
-docker run -e JAVA_OPTS="-Xmx512m" jleyva816/jobtracker-backend:latest
+docker run -e JAVA_OPTS="-Xmx512m" jleyva816/nextmove-backend:latest
 ```
 
 ## 📚 Additional Resources
@@ -494,4 +494,4 @@ This project is licensed under the MIT License - see the [LICENSE](../LICENSE) f
 
 **Built with ❤️ using Spring Boot and modern Java practices**
 
-*For issues and feature requests, please visit our [GitHub Issues](https://github.com/jnleyva816/Job-Application-Tracker/issues)*
+*For issues and feature requests, please visit our [GitHub Issues](https://github.com/jnleyva816/NextMove/issues)*

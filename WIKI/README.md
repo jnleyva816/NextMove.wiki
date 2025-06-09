@@ -1,6 +1,6 @@
-# Job Application Tracker - Project WIKI
+# NextMove - Project WIKI
 
-Welcome to the comprehensive documentation for the Job Application Tracker project. This WIKI contains detailed information about the project architecture, development processes, deployment strategies, and more.
+Welcome to the comprehensive documentation for the NextMove project. This WIKI contains detailed information about the project architecture, development processes, deployment strategies, and more.
 
 ## 📋 Table of Contents
 
@@ -87,12 +87,12 @@ We welcome contributions to our documentation! Here's how you can help:
 If you can't find what you're looking for in this documentation:
 
 1. Check the [Troubleshooting Guide](Troubleshooting-Guide.md)
-2. Search existing [GitHub Issues](https://github.com/jnleyva816/Job-Application-Tracker/issues)
-3. Start a [GitHub Discussion](https://github.com/jnleyva816/Job-Application-Tracker/discussions)
+2. Search existing [GitHub Issues](https://github.com/jnleyva816/NextMove/issues)
+3. Start a [GitHub Discussion](https://github.com/jnleyva816/NextMove/discussions)
 4. Contact the maintainers through the [Support & Contact](Support-Contact.md) page
 
 ---
 
-*This documentation is maintained by the Job Application Tracker development team and community contributors.*
+*This documentation is maintained by the NextMove development team and community contributors.*
 
 *Last updated: June 2025* 

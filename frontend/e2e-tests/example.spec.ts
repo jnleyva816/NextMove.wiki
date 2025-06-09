@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Job Application Tracker', () => {
+test.describe('NextMove', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to the application
     await page.goto('/');

@@ -9,7 +9,7 @@ data:
   # ECS Task Definition for Backend
   backend-task-definition.json: |
     {
-      "family": "job-tracker-backend",
+      "family": "nextmove-backend",
       "networkMode": "awsvpc",
       "requiresCompatibilities": ["FARGATE"],
       "cpu": "512",
@@ -19,7 +19,7 @@ data:
       "containerDefinitions": [
         {
           "name": "backend",
-          "image": "${DOCKERHUB_USERNAME}/job-tracker-backend:${IMAGE_TAG}",
+          "image": "${DOCKERHUB_USERNAME}/nextmove-backend:${IMAGE_TAG}",
           "portMappings": [
             {
               "containerPort": 8080,
@@ -33,23 +33,23 @@ data:
             },
             {
               "name": "SPRING_DATASOURCE_URL",
-              "value": "jdbc:postgresql://${RDS_ENDPOINT}:5432/jobtracker"
+              "value": "jdbc:postgresql://${RDS_ENDPOINT}:5432/nextmove"
             }
           ],
           "secrets": [
             {
               "name": "SPRING_DATASOURCE_USERNAME",
-              "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:jobtracker/db:username::"
+              "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:nextmove/db:username::"
             },
             {
               "name": "SPRING_DATASOURCE_PASSWORD",
-              "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:jobtracker/db:password::"
+              "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:nextmove/db:password::"
             }
           ],
           "logConfiguration": {
             "logDriver": "awslogs",
             "options": {
-              "awslogs-group": "/ecs/job-tracker-backend",
+              "awslogs-group": "/ecs/nextmove-backend",
               "awslogs-region": "${AWS_REGION}",
               "awslogs-stream-prefix": "ecs"
             }
@@ -68,7 +68,7 @@ data:
   # ECS Task Definition for Frontend
   frontend-task-definition.json: |
     {
-      "family": "job-tracker-frontend",
+      "family": "nextmove-frontend",
       "networkMode": "awsvpc",
       "requiresCompatibilities": ["FARGATE"],
       "cpu": "256",
@@ -77,7 +77,7 @@ data:
       "containerDefinitions": [
         {
           "name": "frontend",
-          "image": "${DOCKERHUB_USERNAME}/job-tracker-frontend:${IMAGE_TAG}",
+          "image": "${DOCKERHUB_USERNAME}/nextmove-frontend:${IMAGE_TAG}",
           "portMappings": [
             {
               "containerPort": 80,
@@ -93,7 +93,7 @@ data:
           "logConfiguration": {
             "logDriver": "awslogs",
             "options": {
-              "awslogs-group": "/ecs/job-tracker-frontend",
+              "awslogs-group": "/ecs/nextmove-frontend",
               "awslogs-region": "${AWS_REGION}",
               "awslogs-stream-prefix": "ecs"
             }
@@ -111,9 +111,9 @@ data:
   # ECS Service Configuration
   backend-service.json: |
     {
-      "serviceName": "job-tracker-backend-service",
-      "cluster": "job-tracker-cluster",
-      "taskDefinition": "job-tracker-backend",
+      "serviceName": "nextmove-backend-service",
+      "cluster": "nextmove-cluster",
+      "taskDefinition": "nextmove-backend",
       "desiredCount": 2,
       "launchType": "FARGATE",
       "networkConfiguration": {
@@ -138,9 +138,9 @@ data:
 
   frontend-service.json: |
     {
-      "serviceName": "job-tracker-frontend-service",
-      "cluster": "job-tracker-cluster",
-      "taskDefinition": "job-tracker-frontend",
+      "serviceName": "nextmove-frontend-service",
+      "cluster": "nextmove-cluster",
+      "taskDefinition": "nextmove-frontend",
       "desiredCount": 2,
       "launchType": "FARGATE",
       "networkConfiguration": {

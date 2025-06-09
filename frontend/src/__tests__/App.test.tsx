@@ -64,6 +64,11 @@ vi.mock('../components/AddApplicationForm', () => ({
   default: () => <div data-testid="add-application">Add Application Form</div>
 }))
 
+// Mock the LandingPage component to avoid complex dependencies
+vi.mock('../pages/LandingPage', () => ({
+  default: () => <div data-testid="landing">Landing Page</div>
+}))
+
 // Set up environment variable for tests
 Object.defineProperty(import.meta, 'env', {
   value: {
@@ -92,9 +97,9 @@ describe('App Component', () => {
       vi.mocked(authService.isAuthenticated).mockReturnValue(false)
     })
 
-    it('should redirect to login when accessing root path without authentication', () => {
+    it('should show landing page when accessing root path without authentication', () => {
       renderApp(['/'])
-      expect(screen.getByTestId('login')).toBeInTheDocument()
+      expect(screen.getByTestId('landing')).toBeInTheDocument()
     })
 
     it('should redirect to login when accessing dashboard without authentication', () => {
@@ -205,10 +210,10 @@ describe('App Component', () => {
       expect(screen.getByTestId('dashboard')).toBeInTheDocument()
     })
 
-    it('should redirect unknown routes to login for unauthenticated users', () => {
+    it('should show landing page for unknown routes to unauthenticated users', () => {
       vi.mocked(authService.isAuthenticated).mockReturnValue(false)
       renderApp(['/unknown-route'])
-      expect(screen.getByTestId('login')).toBeInTheDocument()
+      expect(screen.getByTestId('landing')).toBeInTheDocument()
     })
   })
 }) 

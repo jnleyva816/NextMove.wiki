@@ -1,270 +1,241 @@
-# Job Application Tracker
+<div align="center">
 
-A comprehensive full-stack application for managing job applications, built with modern technologies and production-ready CI/CD practices. Features Spring Boot backend, React frontend, and a complete DevOps pipeline with automated testing, security scanning, and multi-stage deployments.
+![NextMove Logo](images/logo.png)
 
-![Build Status](https://github.com/jnleyva816/Job-Application-Tracker/workflows/CI-CD/badge.svg)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Docker](https://img.shields.io/badge/docker-supported-blue.svg)
+# 🚀 NextMove
+
+**A modern full-stack job application tracking system**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Java](https://img.shields.io/badge/Java-17+-orange.svg)](https://openjdk.java.net/)
+[![React](https://img.shields.io/badge/React-19.0-61DAFB.svg)](https://reactjs.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.0-6DB33F.svg)](https://spring.io/projects/spring-boot)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-336791.svg)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Supported-2496ED.svg)](https://docker.com/)
+
+*Transform your job search with intelligent tracking and analytics* ✨
+
+</div>
+
+---
+
+## 📋 What is NextMove?
+
+NextMove is a comprehensive **job application tracking system** designed to streamline your job search process. Built with modern technologies, it provides:
+
+- 📊 **Smart Analytics** - Visualize your job search progress
+- 🏢 **Company Management** - Track companies and contacts
+- 📅 **Interview Scheduling** - Never miss an important interview
+- 🔐 **Secure Authentication** - JWT-based security
+- 📱 **Responsive Design** - Works on all devices
+
+## 🏗️ System Architecture
+
+```mermaid
+graph TB
+    subgraph "Frontend Layer"
+        A[React 19 + TypeScript]
+        B[Tailwind CSS]
+        C[Vite Build Tool]
+    end
+    
+    subgraph "Backend Layer"
+        D[Spring Boot 3.5]
+        E[JWT Authentication]
+        F[REST API]
+    end
+    
+    subgraph "Data Layer"
+        G[PostgreSQL 15+]
+        H[JPA/Hibernate]
+    end
+    
+    subgraph "Infrastructure"
+        I[Docker Containers]
+        J[Docker Compose]
+    end
+    
+    A --> D
+    D --> G
+    D --> H
+    E --> F
+    I --> A
+    I --> D
+    I --> G
+```
+
+## 📊 Technology Stack
+
+<div align="center">
+
+| Layer | Technology | Purpose | Version |
+|-------|------------|---------|---------|
+| 🎨 **Frontend** | React + TypeScript | User Interface | 19.0 |
+| ⚡ **Build Tool** | Vite | Fast Development | Latest |
+| 🎯 **Styling** | Tailwind CSS | Modern UI | Latest |
+| 🚀 **Backend** | Spring Boot | API & Business Logic | 3.5.0 |
+| 🗄️ **Database** | PostgreSQL | Data Persistence | 15+ |
+| 🔒 **Auth** | JWT + Spring Security | Authentication | Latest |
+| 🐳 **Container** | Docker | Deployment | Latest |
+
+</div>
 
 ## 🚀 Quick Start
 
-### With Docker Compose (Recommended)
+### 🐳 With Docker (Recommended)
 
 ```bash
-# Clone the repository
-git clone https://github.com/jnleyva816/Job-Application-Tracker.git
-cd Job-Application-Tracker
+# 1️⃣ Clone the repository
+git clone https://github.com/jnleyva816/NextMove.git
+cd NextMove
 
-# Start all services
+# 2️⃣ Start all services
 docker-compose up -d
 
-# Access the application
-# Frontend: http://localhost:3000
-# Backend API: http://localhost:8080
-# Database: localhost:5432 (user: postgres, password: password)
+# 3️⃣ Access the application
+# 🌐 Frontend: http://localhost:3000
+# 🔌 Backend API: http://localhost:8080
+# 🗄️ Database: localhost:5432
 ```
 
-### Manual Setup
+### 🛠️ Manual Development Setup
 
-**Prerequisites:**
-- Java 17+
-- Node.js 20+
-- PostgreSQL 15+
-- Docker (optional)
+**Prerequisites:** Java 17+, Node.js 20+, PostgreSQL 15+
 
-**Backend Setup:**
 ```bash
+# Backend setup
 cd backend
-cp .env.example .env  # Configure your environment variables
+cp .env.example .env  # Configure your environment
 ./mvnw spring-boot:run
-```
 
-**Frontend Setup:**
-```bash
+# Frontend setup (new terminal)
 cd frontend
 npm install
 npm run dev
 ```
 
-## 📊 Project Structure
+## 📈 Project Progress
 
+```mermaid
+gantt
+    title NextMove Development Timeline
+    dateFormat  YYYY-MM-DD
+    section Backend 🚀
+    API Development     :done,    api, 2024-01-01, 2024-02-15
+    Database Schema     :done,    db, 2024-01-01, 2024-01-30
+    Authentication      :done,    auth, 2024-01-15, 2024-02-01
+    Testing Framework   :done,    test, 2024-02-01, 2024-02-15
+    
+    section Frontend 🎨
+    Project Setup       :done,    setup, 2024-02-01, 2024-02-05
+    UI Components       :active,  ui, 2024-02-05, 2024-03-01
+    Integration         :         int, 2024-02-15, 2024-03-15
+    
+    section DevOps 🔧
+    Containerization    :done,    docker, 2024-01-01, 2024-01-15
+    CI/CD Pipeline      :done,    cicd, 2024-01-15, 2024-02-01
 ```
-Job-Application-Tracker/
-├── .github/workflows/     # CI/CD pipeline configuration
-├── backend/              # Spring Boot backend service
-│   ├── src/main/java/    # Java source code
-│   ├── src/test/java/    # Test code
-│   ├── Dockerfile        # Backend container configuration
-│   └── pom.xml           # Maven dependencies
-├── frontend/             # React frontend application
-│   ├── src/              # TypeScript/React source code
-│   ├── tests/            # Unit tests
-│   ├── e2e-tests/        # End-to-end tests
-│   ├── Dockerfile        # Frontend container configuration
-│   └── package.json      # Node.js dependencies
-├── deployment/           # Deployment configurations
-├── ci-cd/               # CI/CD scripts and configurations
-├── WIKI/                # Project documentation
-├── CONTRIBUTING/        # Contribution guidelines
-└── docker-compose.yml   # Local development setup
-```
 
-## 🏗️ Architecture
+## 🌟 Key Features
 
-### Backend Architecture
-- **Spring Boot 3.5.0** with Java 17
-- **PostgreSQL** database with JPA/Hibernate
-- **JWT Authentication** with Spring Security
-- **RESTful API** design with OpenAPI documentation
-- **Comprehensive Testing** (Unit, Integration, Security)
-- **Code Quality Tools** (JaCoCo, SpotBugs, PMD, Checkstyle)
+<div align="center">
 
-### Frontend Architecture
-- **React 19** with TypeScript
-- **Vite** for fast development and building
-- **Tailwind CSS** for responsive design
-- **React Router** for navigation
-- **Vitest** for unit testing
-- **Playwright** for E2E testing
+| Feature | Description | Status |
+|---------|-------------|--------|
+| 🔐 **Authentication** | JWT-based secure login | ✅ |
+| 📊 **Job Tracking** | Track applications & status | ✅ |
+| 🏢 **Company Management** | Manage companies & contacts | ✅ |
+| 📅 **Interview Scheduling** | Schedule & track interviews | ✅ |
+| 📈 **Analytics Dashboard** | Visual progress tracking | 🚧 |
+| 📱 **Mobile Responsive** | Works on all devices | 🚧 |
 
-### DevOps & Infrastructure
-- **Docker Containers** with multi-stage builds
-- **GitHub Actions** CI/CD pipeline
-- **Security Scanning** (OWASP, Trivy, SonarQube)
-- **Automated Testing** across all layers
-- **Blue-Green Deployments** with rollback capability
+</div>
 
-## 🔧 Features
+## 🤝 How to Contribute
 
-### Application Features
-- ✅ User authentication and authorization
-- ✅ Job application tracking and management
-- ✅ Company and contact management
-- ✅ Interview scheduling and tracking
-- ✅ Application status workflow
-- ✅ Data visualization and analytics
-- ✅ Responsive web interface
+We welcome contributions! Here's how you can help:
 
-### Development Features
-- ✅ Hot reload for development
-- ✅ Comprehensive test coverage (70%+ requirement)
-- ✅ Static code analysis and security scanning
-- ✅ Database migrations with version control
-- ✅ API documentation with Swagger/OpenAPI
-- ✅ Development/staging/production environments
+### 🎯 Quick Contribution Steps
 
-### CI/CD Features
-- ✅ Automated builds and deployments
-- ✅ Parallel execution of frontend/backend pipelines
-- ✅ Quality gates and security checks
-- ✅ Container security scanning
-- ✅ Performance monitoring
-- ✅ Slack notifications for build status
-
-## 🛠️ Technology Stack
-
-| Component | Technology | Version |
-|-----------|------------|---------|
-| **Backend** | Spring Boot | 3.5.0 |
-| **Frontend** | React | 19.0.0 |
-| **Database** | PostgreSQL | 15+ |
-| **Authentication** | JWT | - |
-| **Containerization** | Docker | - |
-| **CI/CD** | GitHub Actions | - |
-| **Testing** | JUnit 5, Vitest, Playwright | - |
-| **Code Quality** | SonarQube, ESLint | - |
-| **Security** | OWASP, Trivy | - |
-
-## 📖 Documentation
-
-- **[WIKI](WIKI/)** - Comprehensive project documentation
-- **[Contributing Guide](CONTRIBUTING/)** - How to contribute to the project
-- **[Backend README](backend/README.md)** - Backend-specific documentation
-- **[Frontend README](frontend/README.md)** - Frontend-specific documentation
-- **[Quick Setup Guide](QUICK-SETUP.md)** - Rapid development setup
-
-## 🔐 Security
-
-This project implements security best practices:
-
-- **Authentication**: JWT-based with secure token handling
-- **Authorization**: Role-based access control (RBAC)
-- **Input Validation**: Comprehensive request validation
-- **Security Headers**: Proper HTTP security headers
-- **Dependency Scanning**: Automated vulnerability detection
-- **Container Security**: Non-root containers and security scanning
-- **Data Protection**: Encrypted sensitive data storage
-
-## 🧪 Testing Strategy
-
-### Test Coverage Requirements
-- **Backend**: Minimum 70% code coverage
-- **Frontend**: Comprehensive unit and E2E testing
-- **Integration**: End-to-end workflow testing
-- **Security**: Automated security testing
-
-### Test Types
-- **Unit Tests**: Individual component testing
-- **Integration Tests**: Service integration testing
-- **E2E Tests**: Complete user workflow testing
-- **Security Tests**: Authentication and authorization testing
-- **Performance Tests**: Load and stress testing
-
-## 🚀 Deployment
-
-### Environments
-- **Development**: Local development with hot reload
-- **Staging**: Pre-production testing environment
-- **Production**: Live application deployment
-
-### Deployment Strategy
-- **Blue-Green Deployments**: Zero-downtime deployments
-- **Automated Rollbacks**: Failure detection and rollback
-- **Health Checks**: Comprehensive monitoring
-- **Scaling**: Horizontal scaling capabilities
-
-## 📊 Monitoring & Observability
-
-- **Application Metrics**: Performance and usage metrics
-- **Health Endpoints**: Service health monitoring
-- **Logging**: Structured logging with different levels
-- **Error Tracking**: Comprehensive error monitoring
-- **Performance Monitoring**: Response time and throughput tracking
-
-## 🤝 Contributing
-
-We welcome contributions! Please read our [Contributing Guide](CONTRIBUTING/) for:
-
-- Code of conduct
-- Development setup
-- Pull request process
-- Code quality standards
-- Testing requirements
-
-### Development Workflow
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Run tests and quality checks
-5. Submit a pull request
-
-## 📋 Development Status
-
-- [x] Backend API implementation
-- [x] Database schema and migrations
-- [x] JWT authentication system
-- [x] Frontend project setup with React 19
-- [x] Comprehensive CI/CD pipeline
-- [x] Docker containerization
-- [x] Security scanning and quality gates
-- [x] Multi-environment deployment setup
-- [x] E2E testing framework
-- [ ] Frontend feature implementation (in progress)
-- [ ] Production monitoring and alerting
-- [ ] Performance optimization
-- [ ] Mobile responsive enhancements
-
-## 🐳 Docker Images
-
-### Available Images
-- **Backend**: `jleyva816/jobtracker-backend:latest`
-- **Frontend**: `jleyva816/jobtracker-frontend:latest`
-
-### Building Images
 ```bash
-# Build backend image
-docker build -t jleyva816/jobtracker-backend:latest ./backend
+# 1️⃣ Fork & clone
+git clone https://github.com/YOUR_USERNAME/NextMove.git
 
-# Build frontend image
-docker build -t jleyva816/jobtracker-frontend:latest ./frontend
+# 2️⃣ Create feature branch
+git checkout -b feature/amazing-feature
+
+# 3️⃣ Make changes & test
+npm test  # Frontend tests
+./mvnw test  # Backend tests
+
+# 4️⃣ Commit & push
+git commit -m "✨ Add amazing feature"
+git push origin feature/amazing-feature
+
+# 5️⃣ Create Pull Request
 ```
 
-## 📞 Support & Contact
+### 📚 Detailed Guidelines
 
-- **Issues**: [GitHub Issues](https://github.com/jnleyva816/Job-Application-Tracker/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/jnleyva816/Job-Application-Tracker/discussions)
-- **Documentation**: [Project WIKI](WIKI/)
-- **Contributing**: [Contributing Guide](CONTRIBUTING/)
+For comprehensive contribution information, check out:
+
+- 📖 **[Contributing Guide](CONTRIBUTING/)** - Detailed contribution process
+- 📋 **[Code of Conduct](CONTRIBUTING/CODE-OF-CONDUCT.md)** - Community guidelines
+- 🐛 **[Issue Templates](https://github.com/jnleyva816/NextMove/issues)** - Report bugs or request features
+
+### 🎨 Areas We Need Help
+
+- 🎨 **Frontend Development** - React components & UI/UX
+- 📊 **Data Visualization** - Charts and analytics
+- 🧪 **Testing** - Unit, integration, and E2E tests
+- 📝 **Documentation** - API docs, tutorials, guides
+- 🔒 **Security** - Security audits and improvements
+
+## 📚 Documentation & Resources
+
+<div align="center">
+
+| Resource | Description | Link |
+|----------|-------------|------|
+| 📖 **Wiki** | Comprehensive documentation | [WIKI/](WIKI/) |
+| 🚀 **Quick Setup** | Rapid development guide | [QUICK-SETUP.md](QUICK-SETUP.md) |
+| 🎯 **Backend Docs** | Spring Boot API documentation | [backend/README.md](backend/README.md) |
+| 🎨 **Frontend Docs** | React application guide | [frontend/README.md](frontend/README.md) |
+| 🐳 **Deployment** | Production deployment guides | [deployment/](deployment/) |
+
+</div>
+
+## 🛠️ Development Tools
+
+<div align="center">
+
+### Backend Stack
+`Spring Boot` • `PostgreSQL` • `JWT` • `JUnit` • `Maven`
+
+### Frontend Stack  
+`React 19` • `TypeScript` • `Vite` • `Tailwind` • `Vitest`
+
+### DevOps Stack
+`Docker` • `Docker Compose` • `GitHub Actions`
+
+</div>
+
+## 📞 Support & Community
+
+- 🐛 **Bug Reports**: [GitHub Issues](https://github.com/jnleyva816/NextMove/issues)
+- 💬 **Discussions**: [GitHub Discussions](https://github.com/jnleyva816/NextMove/discussions)
+- 📧 **Contact**: Create an issue for any questions
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-Special thanks to the open-source community and these amazing projects:
-
-- **Spring Boot** - Excellent Java framework
-- **React** - Outstanding frontend library
-- **GitHub Actions** - Powerful CI/CD platform
-- **Docker** - Containerization platform
-- **Playwright** - Reliable E2E testing
-- **SonarQube** - Code quality platform
-- **OWASP** - Security tools and best practices
-- **Tailwind CSS** - Utility-first CSS framework
+This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
 
 ---
 
-**Built with ❤️ for modern software development practices**
+<div align="center">
 
-*Last updated: January 2025*
+**Built with ❤️ for the developer community**
+
+⭐ **Star us on GitHub** if this project helped you!
+
+</div>

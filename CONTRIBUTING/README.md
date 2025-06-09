@@ -1,6 +1,6 @@
-# Contributing to Job Application Tracker
+# Contributing to NextMove
 
-Thank you for your interest in contributing to the Job Application Tracker! This document provides comprehensive guidelines for contributing to our project.
+Thank you for your interest in contributing to the NextMove! This document provides comprehensive guidelines for contributing to our project.
 
 ## 📋 Table of Contents
 
@@ -40,13 +40,13 @@ Before contributing, ensure you have:
 1. **Fork the repository**
    ```bash
    # Fork on GitHub, then clone your fork
-   git clone https://github.com/YOUR_USERNAME/Job-Application-Tracker.git
-   cd Job-Application-Tracker
+   git clone https://github.com/YOUR_USERNAME/NextMove.git
+   cd NextMove
    ```
 
 2. **Add upstream remote**
    ```bash
-   git remote add upstream https://github.com/jnleyva816/Job-Application-Tracker.git
+   git remote add upstream https://github.com/jnleyva816/NextMove.git
    ```
 
 3. **Set up development environment**
@@ -74,7 +74,7 @@ Create environment files for both frontend and backend:
 ```env
 DB_HOST=localhost
 DB_PORT=5432
-DB_NAME=jobtracker
+DB_NAME=nextmove
 DB_USER=postgres
 DB_PASSWORD=password
 JWT_SECRET=your-development-jwt-secret-key-here
@@ -84,7 +84,7 @@ SPRING_PROFILES_ACTIVE=dev
 **Frontend (.env):**
 ```env
 VITE_API_URL=http://localhost:8080
-VITE_APP_NAME=Job Application Tracker
+VITE_APP_NAME=NextMove
 ```
 
 ### Development Commands
@@ -112,7 +112,7 @@ npm run build                  # Build for production
 
 ### 1. Choose an Issue
 
-- Check [open issues](https://github.com/jnleyva816/Job-Application-Tracker/issues)
+- Check [open issues](https://github.com/jnleyva816/NextMove/issues)
 - Look for `good first issue` or `help wanted` labels
 - Comment on the issue to indicate you're working on it
 
@@ -448,7 +448,7 @@ Contributors are recognized in:
 
 ---
 
-**Thank you for contributing to Job Application Tracker!** 🎉
+**Thank you for contributing to NextMove!** 🎉
 
 Your contributions help make this project better for everyone. If you have any questions, don't hesitate to ask in our GitHub Discussions or create an issue.
 

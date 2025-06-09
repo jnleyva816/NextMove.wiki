@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to NextMove</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .content h2 {
+            color: #333;
+            margin-top: 0;
+            font-size: 24px;
+        }
+        .content p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        .cta-button {
+            display: inline-block;
+            background: #3B82F6;
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            margin: 20px 0;
+            transition: background-color 0.3s ease;
+        }
+        .cta-button:hover {
+            background: #1D4ED8;
+        }
+        .features {
+            margin: 30px 0;
+        }
+        .feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            background: #3B82F6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #e9ecef;
+        }
+        .social-links {
+            margin: 20px 0;
+        }
+        .social-links a {
+            display: inline-block;
+            margin: 0 10px;
+            color: #3B82F6;
+            text-decoration: none;
+        }
+        @media (max-width: 600px) {
+            .container {
+                margin: 0 10px;
+            }
+            .header, .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Welcome to NextMove!</h1>
+            <p style="margin: 10px 0 0 0; opacity: 0.9;">Your job tracking journey starts here</p>
+        </div>
+        
+        <div class="content">
+            <h2>Hi <span th:text="${username}">there</span>! 👋</h2>
+            
+            <p>Welcome to NextMove! We're thrilled to have you join our community of job seekers who are taking control of their career journey.</p>
+            
+            <p>Your account (<span th:text="${email}">email</span>) has been successfully created and you're ready to start tracking your job applications like never before.</p>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <a th:href="${loginUrl}" class="cta-button">Get Started Now</a>
+            </div>
+            
+            <div class="features">
+                <h3 style="color: #333; margin-bottom: 20px;">Here's what you can do with NextMove:</h3>
+                
+                <div class="feature">
+                    <div class="feature-icon">📝</div>
+                    <div>
+                        <strong>Track Applications:</strong> Keep all your job applications organized in one place with detailed status tracking.
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <div class="feature-icon">📊</div>
+                    <div>
+                        <strong>Analytics Dashboard:</strong> Get insights into your job search patterns and success rates.
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <div class="feature-icon">📅</div>
+                    <div>
+                        <strong>Interview Management:</strong> Schedule and track all your interviews with integrated reminders.
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <div class="feature-icon">👥</div>
+                    <div>
+                        <strong>Contact Management:</strong> Manage your professional contacts and networking connections.
+                    </div>
+                </div>
+            </div>
+            
+            <p>Ready to dive in? <a th:href="${dashboardUrl}" style="color: #3B82F6; text-decoration: none;">Visit your dashboard</a> to start adding your first job application.</p>
+            
+            <p style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e9ecef; font-size: 14px; color: #666;">
+                <strong>Need help getting started?</strong><br>
+                Check out our <a href="#" style="color: #3B82F6;">quick start guide</a> or reach out to our support team at 
+                <a th:href="'mailto:' + ${supportEmail}" th:text="${supportEmail}" style="color: #3B82F6;">support@nextmove.com</a>
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p><strong>NextMove</strong> - Track Your Next Career Move</p>
+            
+            <div class="social-links">
+                <a href="#">Twitter</a> |
+                <a href="#">LinkedIn</a> |
+                <a href="#">GitHub</a>
+            </div>
+            
+            <p style="margin-top: 20px; font-size: 12px; color: #999;">
+                © <span th:text="${year}">2025</span> NextMove. All rights reserved.<br>
+                You're receiving this email because you recently created an account with NextMove.
+            </p>
+        </div>
+    </div>
+</body>
+</html> 

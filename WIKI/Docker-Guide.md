@@ -1,15 +1,15 @@
 # Docker Guide
 
-This guide covers all aspects of Docker usage in the Job Application Tracker project, from development to production deployment.
+This guide covers all aspects of Docker usage in the NextMove project, from development to production deployment.
 
 ## 📦 Container Overview
 
-The Job Application Tracker uses a multi-container architecture:
+The NextMove uses a multi-container architecture:
 
 | Service | Image | Purpose | Port |
 |---------|-------|---------|------|
-| **Frontend** | `jleyva816/jobtracker-frontend:latest` | React application | 3000 |
-| **Backend** | `jleyva816/jobtracker-backend:latest` | Spring Boot API | 8080 |
+| **Frontend** | `jleyva816/nextmove-frontend:latest` | React application | 3000 |
+| **Backend** | `jleyva816/nextmove-backend:latest` | Spring Boot API | 8080 |
 | **Database** | `postgres:15` | PostgreSQL database | 5432 |
 | **Nginx** | `nginx:alpine` | Reverse proxy (production) | 80/443 |
 
@@ -63,7 +63,7 @@ services:
   postgres:
     image: postgres:15
     environment:
-      POSTGRES_DB: jobtracker
+      POSTGRES_DB: nextmove
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
     ports:
@@ -79,7 +79,7 @@ services:
     environment:
       - DB_HOST=postgres
       - DB_PORT=5432
-      - DB_NAME=jobtracker
+      - DB_NAME=nextmove
       - DB_USER=postgres
       - DB_PASSWORD=password
       - JWT_SECRET=${JWT_SECRET:-your-secret-key}
@@ -143,7 +143,7 @@ services:
     restart: unless-stopped
 
   backend:
-    image: jleyva816/jobtracker-backend:latest
+    image: jleyva816/nextmove-backend:latest
     environment:
       - DB_HOST=postgres
       - DB_PORT=5432
@@ -164,7 +164,7 @@ services:
       retries: 3
 
   frontend:
-    image: jleyva816/jobtracker-frontend:latest
+    image: jleyva816/nextmove-frontend:latest
     depends_on:
       - backend
     networks:
@@ -200,15 +200,15 @@ networks:
 ```bash
 # Build backend image
 cd backend
-docker build -t jleyva816/jobtracker-backend:latest .
+docker build -t jleyva816/nextmove-backend:latest .
 
 # Build frontend image
 cd frontend
-docker build -t jleyva816/jobtracker-frontend:latest .
+docker build -t jleyva816/nextmove-frontend:latest .
 
 # Tag for different versions
-docker tag jleyva816/jobtracker-backend:latest jleyva816/jobtracker-backend:v1.0.0
-docker tag jleyva816/jobtracker-frontend:latest jleyva816/jobtracker-frontend:v1.0.0
+docker tag jleyva816/nextmove-backend:latest jleyva816/nextmove-backend:v1.0.0
+docker tag jleyva816/nextmove-frontend:latest jleyva816/nextmove-frontend:v1.0.0
 ```
 
 ### Automated Build (CI/CD)
@@ -216,17 +216,17 @@ docker tag jleyva816/jobtracker-frontend:latest jleyva816/jobtracker-frontend:v1
 # .github/workflows/ci-cd.yml (excerpt)
 - name: Build and Push Backend Image
   run: |
-    docker build -t jleyva816/jobtracker-backend:${{ github.sha }} ./backend
-    docker tag jleyva816/jobtracker-backend:${{ github.sha }} jleyva816/jobtracker-backend:latest
-    docker push jleyva816/jobtracker-backend:${{ github.sha }}
-    docker push jleyva816/jobtracker-backend:latest
+    docker build -t jleyva816/nextmove-backend:${{ github.sha }} ./backend
+    docker tag jleyva816/nextmove-backend:${{ github.sha }} jleyva816/nextmove-backend:latest
+    docker push jleyva816/nextmove-backend:${{ github.sha }}
+    docker push jleyva816/nextmove-backend:latest
 
 - name: Build and Push Frontend Image
   run: |
-    docker build -t jleyva816/jobtracker-frontend:${{ github.sha }} ./frontend
-    docker tag jleyva816/jobtracker-frontend:${{ github.sha }} jleyva816/jobtracker-frontend:latest
-    docker push jleyva816/jobtracker-frontend:${{ github.sha }}
-    docker push jleyva816/jobtracker-frontend:latest
+    docker build -t jleyva816/nextmove-frontend:${{ github.sha }} ./frontend
+    docker tag jleyva816/nextmove-frontend:${{ github.sha }} jleyva816/nextmove-frontend:latest
+    docker push jleyva816/nextmove-frontend:${{ github.sha }}
+    docker push jleyva816/nextmove-frontend:latest
 ```
 
 ## 🔐 Security Best Practices
@@ -242,10 +242,10 @@ docker tag jleyva816/jobtracker-frontend:latest jleyva816/jobtracker-frontend:v1
 ```bash
 # Scan images for vulnerabilities
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-  aquasec/trivy:latest image jleyva816/jobtracker-backend:latest
+  aquasec/trivy:latest image jleyva816/nextmove-backend:latest
 
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-  aquasec/trivy:latest image jleyva816/jobtracker-frontend:latest
+  aquasec/trivy:latest image jleyva816/nextmove-frontend:latest
 ```
 
 ## 📊 Monitoring & Health Checks
@@ -263,10 +263,10 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 docker stats
 
 # View container logs
-docker logs -f jobtracker_backend_1
+docker logs -f nextmove_backend_1
 
 # Inspect container configuration
-docker inspect jobtracker_backend_1
+docker inspect nextmove_backend_1
 ```
 
 ## 🗂️ Volume Management
@@ -285,11 +285,11 @@ volumes:
 ### Backup Strategies
 ```bash
 # Backup database volume
-docker run --rm -v jobtracker_postgres_data:/data -v $(pwd):/backup \
+docker run --rm -v nextmove_postgres_data:/data -v $(pwd):/backup \
   alpine tar czf /backup/postgres_backup_$(date +%Y%m%d_%H%M%S).tar.gz -C /data .
 
 # Restore database volume
-docker run --rm -v jobtracker_postgres_data:/data -v $(pwd):/backup \
+docker run --rm -v nextmove_postgres_data:/data -v $(pwd):/backup \
   alpine tar xzf /backup/postgres_backup_20250101_120000.tar.gz -C /data
 ```
 
@@ -358,23 +358,23 @@ docker-compose -f docker-compose.prod.yml up -d --no-deps frontend
 docker builder prune
 
 # Build without cache
-docker build --no-cache -t jleyva816/jobtracker-backend:latest ./backend
+docker build --no-cache -t jleyva816/nextmove-backend:latest ./backend
 ```
 
 **Container networking issues:**
 ```bash
 # Inspect networks
 docker network ls
-docker network inspect jobtracker_default
+docker network inspect nextmove_default
 
 # Test connectivity
-docker exec -it jobtracker_backend_1 ping postgres
+docker exec -it nextmove_backend_1 ping postgres
 ```
 
 **Permission issues:**
 ```bash
 # Check container user
-docker exec -it jobtracker_backend_1 whoami
+docker exec -it nextmove_backend_1 whoami
 
 # Fix file permissions
 sudo chown -R $USER:$USER ./data
@@ -383,13 +383,13 @@ sudo chown -R $USER:$USER ./data
 ### Debugging Commands
 ```bash
 # Enter container shell
-docker exec -it jobtracker_backend_1 /bin/bash
+docker exec -it nextmove_backend_1 /bin/bash
 
 # View container processes
-docker exec -it jobtracker_backend_1 ps aux
+docker exec -it nextmove_backend_1 ps aux
 
 # Check container environment
-docker exec -it jobtracker_backend_1 env
+docker exec -it nextmove_backend_1 env
 ```
 
 ## 📋 Best Practices Checklist

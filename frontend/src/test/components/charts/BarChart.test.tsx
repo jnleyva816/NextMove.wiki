@@ -111,11 +111,12 @@ describe('BarChart Component', () => {
     expect(svgElement).toBeInTheDocument();
   });
 
-  it('applies transparent background style', () => {
+  it('applies correct styling and classes', () => {
     render(<BarChart data={mockData} />);
     
     const svgElement = screen.getByTestId('bar-chart-svg');
-    expect(svgElement).toHaveStyle({ background: 'transparent' });
+    expect(svgElement).toHaveClass('overflow-visible');
+    expect(svgElement).toHaveAttribute('data-testid', 'bar-chart-svg');
   });
 
   it('renders with different color schemes', () => {

@@ -1,6 +1,6 @@
 # CI/CD Pipeline Documentation
 
-This document provides comprehensive information about the CI/CD pipeline for the Job Application Tracker project, including workflows, quality gates, security scanning, and deployment strategies.
+This document provides comprehensive information about the CI/CD pipeline for the NextMove project, including workflows, quality gates, security scanning, and deployment strategies.
 
 ## 🏗️ Pipeline Overview
 
@@ -115,7 +115,7 @@ backend-test:
       image: postgres:15
       env:
         POSTGRES_PASSWORD: postgres
-        POSTGRES_DB: jobtracker_test
+        POSTGRES_DB: nextmove_test
       options: >-
         --health-cmd pg_isready
         --health-interval 10s
@@ -143,7 +143,7 @@ backend-test:
       env:
         DB_HOST: localhost
         DB_PORT: 5432
-        DB_NAME: jobtracker_test
+        DB_NAME: nextmove_test
         DB_USER: postgres
         DB_PASSWORD: postgres
     
@@ -171,7 +171,7 @@ security-scan:
     - name: Run OWASP Dependency Check
       uses: dependency-check/Dependency-Check_Action@main
       with:
-        project: 'Job-Application-Tracker'
+        project: 'NextMove'
         path: '.'
         format: 'ALL'
         args: >
@@ -196,7 +196,7 @@ container-scan:
     - name: Run Trivy vulnerability scanner
       uses: aquasecurity/trivy-action@master
       with:
-        image-ref: 'jleyva816/jobtracker-backend:${{ github.sha }}'
+        image-ref: 'jleyva816/nextmove-backend:${{ github.sha }}'
         format: 'sarif'
         output: 'trivy-results.sarif'
     
@@ -224,7 +224,7 @@ sonarqube:
       with:
         projectBaseDir: .
         args: >
-          -Dsonar.projectKey=jnleyva816_Job-Application-Tracker
+          -Dsonar.projectKey=jnleyva816_NextMove
           -Dsonar.organization=jnleyva816
           -Dsonar.host.url=https://sonarcloud.io
 ```
@@ -259,7 +259,7 @@ build-images:
       id: meta-backend
       uses: docker/metadata-action@v5
       with:
-        images: jleyva816/jobtracker-backend
+        images: jleyva816/nextmove-backend
         tags: |
           type=ref,event=branch
           type=ref,event=pr
@@ -281,7 +281,7 @@ build-images:
       id: meta-frontend
       uses: docker/metadata-action@v5
       with:
-        images: jleyva816/jobtracker-frontend
+        images: jleyva816/nextmove-frontend
     
     - name: Build and push frontend
       uses: docker/build-push-action@v5
@@ -403,7 +403,7 @@ DB_PASSWORD: <test-db-password>
 ```yaml
 # Application configuration
 API_URL: https://api.yourdomain.com
-APP_NAME: Job Application Tracker
+APP_NAME: NextMove
 NODE_ENV: production
 
 # Feature flags

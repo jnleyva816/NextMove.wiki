@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.jnleyva</groupId>
-	<artifactId>jobtracker-backend</artifactId>
+	<artifactId>nextmove-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>jobtracker-backend</name>
-	<description>Job Application Tracker Backend</description>
+	<name>nextmove-backend</name>
+	<description>NextMove Backend</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -131,6 +131,18 @@
 			<artifactId>playwright</artifactId>
 			<version>1.50.0</version>
 			<optional>true</optional>
+		</dependency>
+
+		<!-- Email functionality -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
+		
+		<!-- Thymeleaf for email templates -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf</artifactId>
 		</dependency>
 
 	</dependencies>

@@ -1,6 +1,55 @@
 import '@testing-library/jest-dom'
-import { beforeAll, afterEach, afterAll } from 'vitest'
+import { beforeAll, afterEach, afterAll, vi } from 'vitest'
 import { server } from './mocks/server'
+
+// Mock IntersectionObserver - required for framer-motion's useInView
+global.IntersectionObserver = class IntersectionObserver {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  constructor(_callback: IntersectionObserverCallback, _options?: IntersectionObserverInit) {
+    this.observe = vi.fn()
+    this.disconnect = vi.fn()
+    this.unobserve = vi.fn()
+  }
+  
+  observe = vi.fn()
+  disconnect = vi.fn()
+  unobserve = vi.fn()
+  root = null
+  rootMargin = ''
+  thresholds = []
+  takeRecords = vi.fn(() => [])
+}
+
+// Mock ResizeObserver if needed
+global.ResizeObserver = class ResizeObserver {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  constructor(_callback: ResizeObserverCallback) {
+    this.observe = vi.fn()
+    this.disconnect = vi.fn()
+    this.unobserve = vi.fn()
+  }
+  
+  observe = vi.fn()
+  disconnect = vi.fn()
+  unobserve = vi.fn()
+}
+
+// Mock CSS custom properties to prevent color parsing errors
+Object.defineProperty(window, 'getComputedStyle', {
+  value: () => ({
+    getPropertyValue: (prop: string) => {
+      // Return valid CSS values for common CSS custom properties
+      if (prop === '--primary') return '#3B82F6'
+      if (prop === '--secondary') return '#10B981'
+      if (prop === '--accent') return '#F59E0B'
+      if (prop === '--background') return '#FFFFFF'
+      if (prop === '--surface') return '#F8FAFC'
+      if (prop === '--text') return '#1F2937'
+      if (prop === '--border') return '#E5E7EB'
+      return ''
+    }
+  })
+})
 
 // Polyfill for Response.clone if not available (fixes MSW issues)
 if (typeof global.Response !== 'undefined' && !global.Response.prototype.clone) {

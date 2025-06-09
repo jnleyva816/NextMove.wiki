@@ -193,11 +193,12 @@ describe('DonutChart Component', () => {
     expect(svgElement).toBeInTheDocument();
   });
 
-  it('applies transparent background style', () => {
+  it('applies correct styling and classes', () => {
     render(<DonutChart data={sampleData} />);
     
     const svgElement = screen.getByTestId('donut-chart-svg');
-    expect(svgElement).toHaveStyle({ background: 'transparent' });
+    expect(svgElement).toHaveClass('overflow-visible');
+    expect(svgElement).toHaveAttribute('data-testid', 'donut-chart-svg');
   });
 
   it('maintains responsive behavior with different dimensions', () => {

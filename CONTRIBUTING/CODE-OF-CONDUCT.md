@@ -196,7 +196,7 @@ Community Impact Guidelines were inspired by [Mozilla's code of conduct enforcem
 If you have questions about this Code of Conduct or need clarification on any points, please:
 
 - **Review our [Contributing Guidelines](README.md)**
-- **Check our [GitHub Discussions](https://github.com/jnleyva816/Job-Application-Tracker/discussions)**
+- **Check our [GitHub Discussions](https://github.com/jnleyva816/NextMove/discussions)**
 - **Contact project maintainers** through appropriate channels
 - **Open an issue** for community-wide discussions
 

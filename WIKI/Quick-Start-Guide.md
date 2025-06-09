@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Get the Job Application Tracker up and running in minutes! This guide covers the fastest way to set up your development environment and start contributing.
+Get the NextMove up and running in minutes! This guide covers the fastest way to set up your development environment and start contributing.
 
 ## Prerequisites
 
@@ -18,8 +18,8 @@ This is the fastest way to get everything running:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/jnleyva816/Job-Application-Tracker.git
-cd Job-Application-Tracker
+git clone https://github.com/jnleyva816/NextMove.git
+cd NextMove
 
 # 2. Start all services
 docker-compose up -d
@@ -52,15 +52,15 @@ If you prefer to run services individually:
 ### Step 1: Database Setup
 ```bash
 # Option A: Use Docker for database only
-docker run --name jobtracker-postgres \
-  -e POSTGRES_DB=jobtracker \
+docker run --name nextmove-postgres \
+  -e POSTGRES_DB=nextmove \
   -e POSTGRES_USER=postgres \
   -e POSTGRES_PASSWORD=password \
   -p 5432:5432 \
   -d postgres:15
 
 # Option B: Use local PostgreSQL
-createdb jobtracker
+createdb nextmove
 ```
 
 ### Step 2: Backend Setup
@@ -109,7 +109,7 @@ Expected response:
 ```
 
 ### 2. Frontend Access
-Open your browser and navigate to `http://localhost:3000`. You should see the Job Application Tracker landing page.
+Open your browser and navigate to `http://localhost:3000`. You should see the NextMove landing page.
 
 ### 3. API Test
 ```bash
@@ -127,7 +127,7 @@ curl -X POST http://localhost:8080/api/users/register \
 
 ### Database
 - Host: `localhost:5432`
-- Database: `jobtracker`
+- Database: `nextmove`
 - Username: `postgres`
 - Password: `password`
 
@@ -138,7 +138,7 @@ curl -X POST http://localhost:8080/api/users/register \
 ## 📁 Project Structure Overview
 
 ```
-Job-Application-Tracker/
+NextMove/
 ├── backend/          # Spring Boot application
 ├── frontend/         # React application
 ├── docker-compose.yml # Docker services configuration
@@ -201,8 +201,8 @@ npm install
 ### Getting Help
 
 - Check the [Troubleshooting Guide](Troubleshooting-Guide.md)
-- Review [GitHub Issues](https://github.com/jnleyva816/Job-Application-Tracker/issues)
-- Start a [Discussion](https://github.com/jnleyva816/Job-Application-Tracker/discussions)
+- Review [GitHub Issues](https://github.com/jnleyva816/NextMove/issues)
+- Start a [Discussion](https://github.com/jnleyva816/NextMove/discussions)
 
 ## 🎯 What's Next?
 

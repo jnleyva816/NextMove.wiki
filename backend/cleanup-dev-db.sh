@@ -11,7 +11,7 @@ if [ -f ".env" ]; then
 fi
 
 # Get database configuration from environment variables
-DB_NAME=${DB_NAME:-job_tracker_db}
+DB_NAME=${DB_NAME:-nextmove_db}
 DB_USERNAME=${DB_USERNAME:-postgres}
 DB_PASSWORD=${DB_PASSWORD:-postgres}
 
@@ -33,7 +33,7 @@ fi
 
 # Method 4: Last resort - search by common container names
 if [ -z "$CONTAINER_ID" ]; then
-    CONTAINER_NAMES=("postgres" "postgresql" "my_postgres_db" "jobtracker_postgres" "jobtracker-postgres" "db")
+    CONTAINER_NAMES=("postgres" "postgresql" "my_postgres_db" "nextmove_postgres" "nextmove-postgres" "db")
     for name in "${CONTAINER_NAMES[@]}"; do
         CONTAINER_ID=$(docker ps -q -f name="$name" 2>/dev/null)
         if [ -n "$CONTAINER_ID" ]; then

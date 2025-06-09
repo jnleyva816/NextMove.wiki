@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-This guide helps you diagnose and resolve common issues when working with the Job Application Tracker project. Issues are organized by category with step-by-step solutions.
+This guide helps you diagnose and resolve common issues when working with the NextMove project. Issues are organized by category with step-by-step solutions.
 
 ## 🔧 General Setup Issues
 
@@ -42,7 +42,7 @@ sudo systemctl restart docker
 
 **Problem**: Services fail to start with "network not found"
 ```bash
-Error: network jobtracker_default not found
+Error: network nextmove_default not found
 ```
 
 **Solution**:
@@ -76,7 +76,7 @@ docker-compose logs postgres
 cat backend/.env
 
 # Test database connection
-docker exec -it jobtracker_postgres_1 psql -U postgres -d jobtracker
+docker exec -it nextmove_postgres_1 psql -U postgres -d nextmove
 ```
 
 **Problem**: Database authentication failed
@@ -94,7 +94,7 @@ docker-compose up -d postgres
 sleep 30
 
 # Check if database is ready
-docker exec -it jobtracker_postgres_1 pg_isready -U postgres
+docker exec -it nextmove_postgres_1 pg_isready -U postgres
 ```
 
 ### Migration Issues
@@ -462,13 +462,13 @@ Status: Exited (1) 2 minutes ago
 **Solution**:
 ```bash
 # Check container logs
-docker logs jobtracker_backend_1
+docker logs nextmove_backend_1
 
 # Run container interactively for debugging
-docker run -it jleyva816/jobtracker-backend:latest /bin/bash
+docker run -it jleyva816/nextmove-backend:latest /bin/bash
 
 # Check if all environment variables are set
-docker exec -it jobtracker_backend_1 env
+docker exec -it nextmove_backend_1 env
 ```
 
 **Problem**: Container networking issues
@@ -480,13 +480,13 @@ Error: Connection refused between containers
 ```bash
 # Check if containers are on same network
 docker network ls
-docker network inspect jobtracker_default
+docker network inspect nextmove_default
 
 # Use service names for internal communication
 # Instead of localhost, use service name (e.g., "postgres", "backend")
 
 # Test connectivity between containers
-docker exec -it jobtracker_backend_1 ping postgres
+docker exec -it nextmove_backend_1 ping postgres
 ```
 
 ## 🔐 Security & Authentication Issues
@@ -603,7 +603,7 @@ OutOfMemoryError in logs
 **Solution**:
 ```bash
 # Set JVM memory limits for backend
-docker run -e JAVA_OPTS="-Xmx512m -Xms256m" jleyva816/jobtracker-backend:latest
+docker run -e JAVA_OPTS="-Xmx512m -Xms256m" jleyva816/nextmove-backend:latest
 
 # For frontend, optimize bundle size
 npm run build:analyze
@@ -618,7 +618,7 @@ npm run build:analyze
 
 ```bash
 # Enable debug logging
-logging.level.com.jnleyva.jobtracker=DEBUG
+logging.level.com.jnleyva.nextmove=DEBUG
 
 # Connect remote debugger
 java -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005 -jar app.jar
@@ -644,7 +644,7 @@ npm run build -- --mode=analyze
 
 If you can't resolve your issue:
 
-1. **Search existing issues**: Check [GitHub Issues](https://github.com/jnleyva816/Job-Application-Tracker/issues)
+1. **Search existing issues**: Check [GitHub Issues](https://github.com/jnleyva816/NextMove/issues)
 2. **Check logs**: Always include relevant logs when asking for help
 3. **Provide context**: Include your OS, versions, and steps to reproduce
 4. **Create minimal reproduction**: Isolate the problem if possible

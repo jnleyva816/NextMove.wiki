@@ -5,6 +5,7 @@ import ApplicationDetail from './pages/ApplicationDetail';
 import Statistics from './pages/Statistics';
 import Profile from './pages/Profile';
 import ProfileSetupPage from './pages/ProfileSetupPage';
+import LandingPage from './pages/LandingPage';
 import Login from './components/Login';
 import Register from './components/Register';
 import AddApplicationForm from './components/AddApplicationForm';
@@ -39,7 +40,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 // Auth-aware root route component
 const RootRoute = () => {
   if (!authService.isAuthenticated()) {
-    return <Navigate to="/login" replace />;
+    return <LandingPage />;
   }
   return <Navigate to="/dashboard" replace />;
 };

@@ -2,20 +2,20 @@ services:
   # PostgreSQL Database
   postgres:
     image: postgres:15-alpine
-    container_name: job-tracker-db
+    container_name: nextmove-db
     environment:
-      POSTGRES_DB: jobtracker
-      POSTGRES_USER: jobtracker
-      POSTGRES_PASSWORD: jobtracker
+      POSTGRES_DB: nextmove
+      POSTGRES_USER: nextmove
+      POSTGRES_PASSWORD: nextmove
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/src/main/resources/db/migration:/docker-entrypoint-initdb.d
     networks:
-      - job-tracker-network
+      - nextmove-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U jobtracker"]
+      test: ["CMD-SHELL", "pg_isready -U nextmove"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -25,32 +25,40 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: job-tracker-backend
+    container_name: nextmove-backend
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jobtracker
-      SPRING_DATASOURCE_USERNAME: jobtracker
-      SPRING_DATASOURCE_PASSWORD: jobtracker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/nextmove
+      SPRING_DATASOURCE_USERNAME: nextmove
+      SPRING_DATASOURCE_PASSWORD: nextmove
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.PostgreSQLDialect
       JWT_SECRET: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
       # Additional environment variables required by EnvConfig
-      DB_URL: jdbc:postgresql://postgres:5432/jobtracker
-      DB_USERNAME: jobtracker
-      DB_PASSWORD: jobtracker
-      # Server deployment settings
+      DB_URL: jdbc:postgresql://postgres:5432/nextmove
+      DB_USERNAME: nextmove
+      DB_PASSWORD: nextmove
+      # Server deployment settings - ensure binding to all interfaces
+      SERVER_ADDRESS: 0.0.0.0
       SERVER_PORT: 8080
       MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      # Debug logging
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB: DEBUG
     ports:
-      - "127.0.0.1:8080:8080"
+      - "0.0.0.0:8080:8080"  # Expose backend for debugging
     networks:
-      - job-tracker-network
+      - nextmove-network
     volumes:
       - ./backend/logs:/app/logs
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   # Frontend Service
   frontend:
@@ -60,13 +68,13 @@ services:
       args:
         # Use relative path for API calls - nginx will proxy /api to backend
         VITE_API_URL: /api
-    container_name: job-tracker-frontend
+    container_name: nextmove-frontend
     depends_on:
       - backend
     ports:
       - "0.0.0.0:3000:80"
     networks:
-      - job-tracker-network
+      - nextmove-network
     restart: unless-stopped
 
 volumes:
@@ -74,5 +82,5 @@ volumes:
     driver: local
 
 networks:
-  job-tracker-network:
+  nextmove-network:
     driver: bridge 
